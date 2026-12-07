@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta name="build" content="2026-11-27 04:49">
+<meta name="build" content="2026-12-08 00:21">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>피규어 구매 리스트 v125</title>
@@ -678,6 +678,13 @@ option[value="전액구매"]{color:#7b6cff;}
 /* 구매목록 모바일 카드 */
 .mrow{display:grid;grid-template-columns:22px 60px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);cursor:pointer;}
 .mrow.released{opacity:.5;}
+/* 방출 항목 흐리게 끄기 (설정 > 앱 설정) */
+img.rel-gray{filter:grayscale(1);}
+.wg-th.rel-dim{opacity:.45;}
+body.rel-dim-off .wg-th.rel-dim{opacity:1;}
+body.rel-dim-off .main-row.released td,body.rel-dim-off .mrow.released{opacity:1;}
+body.rel-dim-off img.rel-gray{filter:none;}
+body.rel-dim-off .rel-shade{display:none;}
 .mrow.sel{border-color:var(--accent);background:var(--adim);}
 .mrow .fig-icon{width:60px;height:60px;}
 .mrow .fig-icon.has-img img{width:60px;height:60px;}
@@ -1779,6 +1786,11 @@ body.am-linking #am-costs .cost-field{outline:1px dashed var(--accent);outline-o
         <span id="anim-desc" style="font-size:12px;color:var(--text3);flex:1;"></span>
         <div class="lstyle-tog"><button type="button" data-anim="full" onclick="setAnimMode('full')">기본</button><button type="button" data-anim="lite" onclick="setAnimMode('lite')">가벼움</button><button type="button" data-anim="off" onclick="setAnimMode('off')">끄기</button></div>
       </div>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);">
+        <span style="font-size:13px;color:var(--text2);flex-shrink:0;">방출 항목 흐리게</span>
+        <span style="font-size:12px;color:var(--text3);flex:1;">방출한 상품 행을 회색으로 흐리게 표시 · 끄면 다른 상품과 같은 밝기</span>
+        <div class="lstyle-tog"><button type="button" data-reldim="on" onclick="setRelDim(true)">ON</button><button type="button" data-reldim="off" onclick="setRelDim(false)">OFF</button></div>
+      </div>
     </div>
     <div class="manage-grid" style="grid-template-columns:1fr 1fr 1fr;">
       <!-- 캐릭터명 관리 -->
@@ -2453,9 +2465,13 @@ function applyAnimMode(){const b=document.body;if(!b)return;b.classList.toggle('
   document.querySelectorAll('[data-anim]').forEach(x=>x.classList.toggle('on',x.dataset.anim===_animMode));const d=document.getElementById('anim-desc');if(d)d.textContent=ANIM_DESC[_animMode];}
 function setAnimMode(v){_animMode=v==='lite'||v==='off'?v:'full';try{localStorage.setItem('animMode',_animMode);}catch(e){}applyAnimMode();
   showToast(_animMode==='off'?'애니메이션을 껐어요':_animMode==='lite'?'애니메이션을 가벼운 방식으로 바꿨어요':'애니메이션을 기본으로 바꿨어요','success');}
+// 방출 항목 흐리게 ON/OFF (기본 ON)
+let _relDim=(()=>{try{return localStorage.getItem('relDim')!=='0';}catch(e){return true;}})();
+function applyRelDim(){const b=document.body;if(!b)return;b.classList.toggle('rel-dim-off',!_relDim);document.querySelectorAll('[data-reldim]').forEach(x=>x.classList.toggle('on',(x.dataset.reldim==='on')===_relDim));}
+function setRelDim(on){_relDim=!!on;try{localStorage.setItem('relDim',_relDim?'1':'0');}catch(e){}applyRelDim();showToast(_relDim?'방출 항목을 흐리게 표시해요':'방출 항목을 다른 상품과 같은 밝기로 표시해요','success');}
 function animPauseSync(){const b=document.body;if(!b)return;b.classList.toggle('anim-paused',document.hidden||!document.hasFocus());}
 window.addEventListener('blur',animPauseSync);window.addEventListener('focus',animPauseSync);document.addEventListener('visibilitychange',animPauseSync);
-document.addEventListener('DOMContentLoaded',()=>{applyAnimMode();animPauseSync();});
+document.addEventListener('DOMContentLoaded',()=>{applyAnimMode();applyRelDim();animPauseSync();});
 function setListStyle(v){_listStyle=v==='wide'?'wide':'classic';try{localStorage.setItem('listStyle',_listStyle);}catch(e){}applyListStyle();renderOrder();
   showToast(_listStyle==='wide'?'구매목록을 Wide 보기로 바꿨어요':'구매목록을 Classic 보기로 바꿨어요','success');}
 document.addEventListener('DOMContentLoaded',applyListStyle);
@@ -4909,6 +4925,7 @@ function pcDelCard(issId,cardId){
 }
 // ── 패치노트 (최신순, 짧게) ──
 const PATCH_NOTES=[
+  ['26.12.08',['설정 > 앱 설정에 \x27방출 항목 흐리게\x27 ON / OFF 추가 — 끄면 구매목록·그룹 보기·통계 상세의 방출 상품도 다른 상품과 같은 밝기 (기본 ON)']],
   ['26.11.27',['묶음 마법사 수수료 분배: 외화가 같은 상품은 (결제금액 + 수수료) 총액이 같게 나눔 — 한화 총액이 홀수라 생긴 1원 차이를 수수료에서 메움 (전에는 1원 많은 쪽이 수수료도 1원 더 받아 2원 차이)','카드 혜택 적용 범위: 카드 탭 혜택 표에 \x27적용\x27 칸 추가 — 모두 / 국내 / 해외 (기본 모두)','카드·묶음 마법사 카드 단계에 결제 구분 국내 / 해외 선택 — 외화 금액이 있으면 해외로 자동 선택, 국내는 수수료 0 · 다른 구분 전용 혜택은 빠짐','위시 썸네일 보기: 열이 적을수록 썸네일 크게 (5열 기본 · 4열 1.5배 · 3열 2배)','방출 탭 썸네일 보기: 카드를 누르면 카드보기 대신 수정 창 · 2열이면 썸네일 2배','구매 유형 · 배송·방출 현황 막대를 설정에서 통계 탭 구매 히스토리 바로 위로 옮김','랭킹 탭 이름을 결산으로 바꾸고 항목 제목의 이모지 제거','통계 구매 히스토리 가로 스크롤바를 굵게']],
   ['26.11.25',['애니메이션 부담 줄이기: 브라우저 창이 비활성(게임 등 다른 프로그램 사용 중)이거나 숨겨지면 모든 애니메이션 자동 일시정지 — 다시 클릭하면 이어서','설정 > 앱 설정에 \'애니메이션\' 추가 — 기본 / 가벼움(회전·투명도만 움직여 그리기 부담↓) / 끄기(정지된 모양만)','국제 브랜드에 \'비자 1.0%\' 추가 — 같은 비자라도 카드마다 브랜드율이 다름 (KB 굿데이 올림 1.0% · 롯데·삼성 1.1%)','KB 굿데이 올림(비자) 청구 사례 23·24 1원 단위 일치 확인 (브랜드·서비스 수수료 모두 센트 반올림)']],
   ['26.11.21',['카드 혜택 한도: 같은 날 결제끼리는 먼저 카드 혜택을 넣은 결제가 한도를 먼저 다 씀 (전에는 코드 순이라 나중에 넣은 배송비가 앞서 한도를 나눠 가짐)','예전 기록(입력 시각 없음)은 같은 상품이면 결제칸 순서(예약→잔금→전액→중고거래→배송비→기타)로 — 불러올 때 한 번 다시 계산']],
@@ -7449,7 +7466,7 @@ function gThumb(kind,it){
   const inner=it.imageUrl
     ?`<img referrerpolicy="no-referrer" src="${it.imageUrl}" style="${focusCss(it)}" onerror="this.style.display='none'">`
     :`<div class="wg-ph" style="font-size:${Math.max(9,Math.round(s/6))}px;">${S.name(it).slice(0,s<50?2:6)||'?'}</div>`;
-  return `<div class="wg-th${kind==='card'&&isShipping(it)?' ship-glow':kind==='card'&&isDlvDone(it)?' dlv-dot':''}" data-gdrag="${kind}:${it.id}" style="width:${s}px;height:${s}px;${it.released?'opacity:.45;':''}" title="${t}" onclick="GS['${kind}'].open(${it.id})">${inner}</div>`;
+  return `<div class="wg-th${kind==='card'&&isShipping(it)?' ship-glow':kind==='card'&&isDlvDone(it)?' dlv-dot':''}${it.released?' rel-dim':''}" data-gdrag="${kind}:${it.id}" style="width:${s}px;height:${s}px;" title="${t}" onclick="GS['${kind}'].open(${it.id})">${inner}</div>`;
 }
 function gRenderView(kind,data,el){
   if(!el)return;
@@ -7778,9 +7795,9 @@ function openStatDetail(kind){
     <div onclick="closeStatDetail();goToCard(${o.id})" title="${o.charName||''}${o.maker?' · '+o.maker:''}${o.released?' (방출완료)':''}"
          style="cursor:pointer;position:relative;width:100%;aspect-ratio:1/1;border-radius:var(--rs);overflow:hidden;background:var(--surface2);">
       ${o.imageUrl
-        ?`<img referrerpolicy="no-referrer" src="${o.imageUrl}" loading="lazy" decoding="async" style="width:100%;height:100%;${focusCss(o)}${o.released?'filter:grayscale(1);':''}" onerror="this.style.display='none'">`
+        ?`<img referrerpolicy="no-referrer" src="${o.imageUrl}" loading="lazy" decoding="async" style="width:100%;height:100%;${focusCss(o)}"${o.released?' class="rel-gray"':''} onerror="this.style.display='none'">`
         :`<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--border);">🎁</div>`}
-      ${o.released?`<span style="position:absolute;inset:0;background:#0d0d13;opacity:.72;pointer-events:none;"></span>`:''}
+      ${o.released?`<span class="rel-shade" style="position:absolute;inset:0;background:#0d0d13;opacity:.72;pointer-events:none;"></span>`:''}
     </div>`,8,'해당 항목이 없습니다');
   document.getElementById('stat-detail-modal').classList.add('show');
 }
