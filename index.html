@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta name="build" content="2026-12-08 00:38">
+<meta name="build" content="2026-12-08 01:16">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>피규어 구매 리스트 v125</title>
@@ -678,6 +678,17 @@ option[value="전액구매"]{color:#7b6cff;}
 /* 구매목록 모바일 카드 */
 .mrow{display:grid;grid-template-columns:22px 60px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);cursor:pointer;}
 .mrow.released{opacity:.5;}
+.ord-more td{padding:10px !important;text-align:center;}
+.ord-more-btn{font-family:inherit;font-size:14px;font-weight:700;padding:10px 22px;border-radius:20px;border:1px solid var(--border2);background:var(--surface2);color:var(--text2);cursor:pointer;}
+.ord-more-btn span{font-weight:400;color:var(--text3);font-size:12px;}
+.ord-more-btn:hover{border-color:var(--accent);color:var(--accent);}
+.ord-more-btn.m{width:100%;margin-top:4px;}
+.lite-row{display:flex;align-items:flex-start;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);}
+.lite-row .lt{font-size:13px;color:var(--text2);flex-shrink:0;min-width:120px;}
+.lite-row .ld{flex:1;font-size:12px;color:var(--text3);line-height:1.6;}
+.lite-row .ld b{font-weight:600;}
+.lite-row .ld .pro{color:var(--green);}
+.lite-row .ld .con{color:var(--yellow);}
 /* 방출 항목 흐리게 끄기 (설정 > 앱 설정) */
 img.rel-gray{filter:grayscale(1);}
 .wg-th.rel-dim{opacity:.45;}
@@ -737,8 +748,8 @@ body.rel-dim-off .rel-shade{display:none;}
   #modal-close-fab{top:10px !important;bottom:auto !important;left:auto !important;right:10px !important;transform:none !important;}
   /* 떠 있는 버튼 배치: 화면 맨 아래 한 줄 */
   #scroll-btns,#sel-tray{display:none !important;}
-  #fab-add{bottom:16px !important;}
-  #fab-warn{bottom:16px !important;right:104px !important;}
+  #fab-add{bottom:16px !important;height:40px !important;width:68px !important;font-size:14px !important;}
+  #fab-warn{bottom:16px !important;right:88px !important;height:40px !important;font-size:14px !important;}
   #fab-bundle{bottom:70px !important;}
   #warn-pop{bottom:70px !important;right:12px !important;left:12px;width:auto !important;}
 
@@ -872,6 +883,29 @@ body:has(.modal-overlay.show) #sq-dock{display:none !important;}
   #sq-range-btn{padding:4px 6px;font-size:10px;}
   #sq-dock{left:10px;right:10px;width:auto;min-width:0;transform:none;bottom:calc(84px + env(safe-area-inset-bottom));}
   #sq-dock #order-search-wrap{height:44px;}
+  /* 모바일: 검색창은 흐리게 하지 않음, 모드 버튼은 현재 것만 보이고 누르면 펼침 */
+  #sq-dock > #ship-row,#sq-dock > #sq-chips,#sq-dock > #order-search-wrap{opacity:1;}
+  .sq-modes:not(.open) button:not(.on){display:none;}
+  .sq-modes:not(.open) button.on::after{content:' ▾';font-size:9px;}
+  .sq-modes button{padding:6px 7px;font-size:11px;}
+  #sq-range-btn{padding:6px 7px;}
+  /* 목록 끝이 검색창·떠 있는 버튼에 가리지 않게 아래 여백 */
+  body:has(#panel-order.active) .container{padding-bottom:190px;}
+  /* 위시 목록 행: 1줄 이름 / 2줄 종류·제조사 / 3줄 수정·가격 */
+  .wish-row{display:grid !important;grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-areas:"th nm nm x" "th ty mk mk" "th ed pr pr";gap:2px 8px !important;padding:8px !important;}
+  .wish-row > :first-child{grid-area:th;align-self:center;}
+  .wish-row .wr-nm{grid-area:nm;}
+  .wish-row .wr-ty{grid-area:ty;}
+  .wish-row .wr-mk{grid-area:mk;}
+  .wish-row .wr-ed{grid-area:ed;justify-self:start;}
+  .wish-row .wr-pr{grid-area:pr;width:auto !important;}
+  .wish-row .wr-x{grid-area:x;}
+  /* 화면이 옆으로 몇 px 밀리지 않게 (clip 은 sticky 를 깨지 않음) */
+  html,body{overflow-x:clip;}
+  /* 떠 있는 버튼: 터치에는 마우스 가까이 효과가 없으므로 항상 진하게 */
+  .edge-fade{opacity:1;}
+  /* 터치 영역: 삭제 ✕ 는 최소 36px */
+  .del-btn{min-width:36px;min-height:36px;}
 }
 /* ── 위시 그룹 ── */
 .wg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;align-items:start;}
@@ -1801,6 +1835,16 @@ body.am-linking #am-costs .cost-field{outline:1px dashed var(--accent);outline-o
         <span style="font-size:12px;color:var(--text3);flex:1;">방출한 상품 행을 회색으로 흐리게 표시 · 끄면 다른 상품과 같은 밝기</span>
         <div class="lstyle-tog"><button type="button" data-reldim="on" onclick="setRelDim(true)">ON</button><button type="button" data-reldim="off" onclick="setRelDim(false)">OFF</button></div>
       </div>
+      <div class="lite-row">
+        <span class="lt">스냅샷 줄이기</span>
+        <div class="ld">되돌리기용 자동 스냅샷을 10개 → 3개만 보관<br><b class="pro">장점</b> 브라우저 저장 공간을 약 70% 덜 씀 · 데이터가 많아져도 저장 실패 위험이 줄어듦<br><b class="con">단점</b> 되돌릴 수 있는 시점이 3개로 줄어듦 (구글 동기화를 쓰면 드라이브 버전 기록으로 더 예전 것도 복구 가능)</div>
+        <div class="lstyle-tog"><button type="button" data-lite="liteSnap:1" onclick="setLite('liteSnap',true)">ON</button><button type="button" data-lite="liteSnap:0" onclick="setLite('liteSnap',false)">OFF</button></div>
+      </div>
+      <div class="lite-row">
+        <span class="lt">구매목록 나눠 그리기</span>
+        <div class="ld">구매목록을 100개씩 그리고, 아래로 내리면 다음 100개를 자동으로 이어 그림<br><b class="pro">장점</b> 상품이 많을 때 수정·검색할 때마다 생기는 렉이 줄어듦 (특히 휴대폰)<br><b class="con">단점</b> 아직 안 그린 아래쪽 상품은 브라우저 찾기(Ctrl+F)에 안 잡힘 · 끝까지 내리기 전엔 스크롤바 길이가 짧게 보임 (합계·통계·전체 선택은 목록 전체 기준 그대로)</div>
+        <div class="lstyle-tog"><button type="button" data-lite="liteList:1" onclick="setLite('liteList',true)">ON</button><button type="button" data-lite="liteList:0" onclick="setLite('liteList',false)">OFF</button></div>
+      </div>
     </div>
     <div class="manage-grid" style="grid-template-columns:1fr 1fr 1fr;">
       <!-- 캐릭터명 관리 -->
@@ -1970,6 +2014,11 @@ const STORAGE_KEY='figure_v125_user';
 })();
 const SNAPSHOT_KEY='figure_v125_user_snapshots';
 const MAX_SNAPSHOTS=10;
+// 경량화 설정 (설정 > 앱 설정, 기기별 저장, 기본 OFF)
+//  liteSnap: 되돌리기 스냅샷 10개 → 3개 · liteList: 구매목록을 100개씩 나눠 그리기
+function liteGet(k){try{return localStorage.getItem(k)==='1';}catch(e){return false;}}
+function snapMax(){return liteGet('liteSnap')?3:MAX_SNAPSHOTS;}
+const ORD_CHUNK=100;let _ordLimit=ORD_CHUNK,_ordSig=null,_ordIO=null;
 const FIG_TYPES=['레진피규어','PVC피규어','액션피규어','넨도로이드','기타'];
 const FIG_SHORT={'레진피규어':'레진','PVC피규어':'PVC','액션피규어':'액피','넨도로이드':'넨도','기타':'기타'};
 const EXTRA_FIELDS=['extra','extra2','extra3','extra4','extra5','extra6'];
@@ -2478,13 +2527,19 @@ function applyAnimMode(){const b=document.body;if(!b)return;b.classList.toggle('
   document.querySelectorAll('[data-anim]').forEach(x=>x.classList.toggle('on',x.dataset.anim===_animMode));const d=document.getElementById('anim-desc');if(d)d.textContent=ANIM_DESC[_animMode];}
 function setAnimMode(v){_animMode=v==='lite'||v==='off'?v:'full';try{localStorage.setItem('animMode',_animMode);}catch(e){}applyAnimMode();
   showToast(_animMode==='off'?'애니메이션을 껐어요':_animMode==='lite'?'애니메이션을 가벼운 방식으로 바꿨어요':'애니메이션을 기본으로 바꿨어요','success');}
+// 경량화 설정 ON/OFF
+function applyLiteUI(){document.querySelectorAll('[data-lite]').forEach(x=>{const [k,v]=x.dataset.lite.split(':');x.classList.toggle('on',liteGet(k)===(v==='1'));});}
+function setLite(k,on){try{localStorage.setItem(k,on?'1':'0');}catch(e){}applyLiteUI();
+  if(k==='liteList'){_ordLimit=ORD_CHUNK;_ordSig=null;renderOrder();showToast(on?'구매목록을 100개씩 나눠 그려요':'구매목록을 한 번에 모두 그려요','success');}
+  else{if(on)try{const ss=JSON.parse(localStorage.getItem(SNAPSHOT_KEY)||'[]');if(ss.length>3)localStorage.setItem(SNAPSHOT_KEY,JSON.stringify(ss.slice(0,3)));}catch(e){}
+    showToast(on?'스냅샷을 3개만 보관해요':'스냅샷을 10개까지 보관해요','success');}}
 // 방출 항목 흐리게 ON/OFF (기본 ON)
 let _relDim=(()=>{try{return localStorage.getItem('relDim')!=='0';}catch(e){return true;}})();
 function applyRelDim(){const b=document.body;if(!b)return;b.classList.toggle('rel-dim-off',!_relDim);document.querySelectorAll('[data-reldim]').forEach(x=>x.classList.toggle('on',(x.dataset.reldim==='on')===_relDim));}
 function setRelDim(on){_relDim=!!on;try{localStorage.setItem('relDim',_relDim?'1':'0');}catch(e){}applyRelDim();showToast(_relDim?'방출 항목을 흐리게 표시해요':'방출 항목을 다른 상품과 같은 밝기로 표시해요','success');}
 function animPauseSync(){const b=document.body;if(!b)return;b.classList.toggle('anim-paused',document.hidden||!document.hasFocus());}
 window.addEventListener('blur',animPauseSync);window.addEventListener('focus',animPauseSync);document.addEventListener('visibilitychange',animPauseSync);
-document.addEventListener('DOMContentLoaded',()=>{applyAnimMode();applyRelDim();animPauseSync();});
+document.addEventListener('DOMContentLoaded',()=>{applyAnimMode();applyRelDim();applyLiteUI();animPauseSync();});
 function setListStyle(v){_listStyle=v==='wide'?'wide':'classic';try{localStorage.setItem('listStyle',_listStyle);}catch(e){}applyListStyle();renderOrder();
   showToast(_listStyle==='wide'?'구매목록을 Wide 보기로 바꿨어요':'구매목록을 Classic 보기로 바꿨어요','success');}
 document.addEventListener('DOMContentLoaded',applyListStyle);
@@ -4683,7 +4738,7 @@ function renderPayCards(){
     :'<div style="font-size:12px;color:var(--text3);padding:8px 4px;line-height:1.6;">카드사를 추가해주세요<br>(예: 신한, 현대, 삼성)</div>';
   // 본문
   const _rb=pcOrphanBannerHtml();
-  if(!iss){main.innerHTML=_rb+`<div class="pc-empty">왼쪽 <b>＋ 추가</b>로 카드사를 만들고,<br>카드사 안에 카드를 추가해 카드별 할인·적립 한도를 정리해보세요.</div>`;return;}
+  if(!iss){main.innerHTML=_rb+`<div class="pc-empty">${innerWidth<=760?'위':'왼쪽'} <b>＋ 추가</b>로 카드사를 만들고,<br>카드사 안에 카드를 추가해 카드별 할인·적립 한도를 정리해보세요.</div>`;return;}
   const card=pcCard(iss,_pcSel.card);
   let h=_rb+`<div class="pc-head"><span style="width:14px;height:14px;border-radius:50%;background:${iss.color||'#6c757d'};"></span><h3>${pcEsc(iss.name)}</h3><span class="sub">카드 ${(iss.cards||[]).length}장</span>${(()=>{const f=pcIssFee(iss);return `<span class="pc-issfee ${f.rate==null?'need':''}" onclick="pcEditIssuer('${iss.id}')" title="카드사 수정에서 바꿔요">해외결제 ${f.rate!=null?cfPctTxt(f.rate)+'%':'수수료율 미입력'}${feeDivOf(f.mul)!==1?' (기준 ÷'+feeDivOf(f.mul)+')':''} · ${feeRoundLabel(f.round)}${f.brandRound&&f.brandRound!==f.round?' (브랜드 '+feeRoundLabel(f.brandRound)+')':''}${f.ok?' <em>확인됨</em>':''}</span>`;})()}
     <div class="act"><button type="button" class="btn" style="font-size:12px;padding:5px 12px;" onclick="pcEditIssuer('${iss.id}')">카드사 수정</button></div></div>`;
@@ -4948,7 +5003,7 @@ function pcDelCard(issId,cardId){
 }
 // ── 패치노트 (최신순, 짧게) ──
 const PATCH_NOTES=[
-  ['26.12.08',['카드 월 혜택: 그 달을 직접 켜거나 끄지 않았으면 직전 달 설정을 이어받음 — 지난달 적용이면 이번 달도 자동 적용 (카드 탭·마법사 스위치 옆에 \'지난달에 이어 자동\' 표시, 끄면 그 달만 꺼짐)','방출 탭 썸네일 2열: 글씨 1.4배','기간설정에 기본 기간 추가: 올해 / 작년 / 이번달 / 이번주(월~일) / 오늘 — 누르면 바로 적용','기간설정에 월 고르기 추가: 연도를 ◀ ▶ 로 넘기고 월을 누르면 그 달 1일~말일로 바로 적용','검색창 렉 줄임: 운송장·금액·날짜 모드에서 한글 등 검색 조건이 안 되는 글자를 치면 목록을 다시 그리지 않음 (전에는 칠 때마다 전체 목록을 다시 그림) · 한글 조합 중에는 자모마다 그리지 않고 잠깐 모았다가 한 번에','설정 > 앱 설정에 \x27방출 항목 흐리게\x27 ON / OFF 추가 — 끄면 구매목록·그룹 보기·통계 상세의 방출 상품도 다른 상품과 같은 밝기 (기본 ON)']],
+  ['26.12.08',['모바일: 위시 목록 행에 이름이 안 보이던 문제 — 이름 / 종류·제조사 / 수정·가격 3줄로','모바일: 구매목록 검색창을 흐리게 하지 않고, 검색 모드·OR/AND 버튼은 지금 것만 보이게 접음 (누르면 펼침) — 입력칸이 넓어짐','모바일: 구매목록 아래 여백을 늘려 마지막 상품이 검색창·떠 있는 버튼에 가리지 않게, ＋추가·⚠ 버튼 조금 작게','모바일: 통계 월별 그래프가 화면 밖으로 잘리고 금액이 겹치던 문제 — 금액을 \'376만\'처럼 줄여 쓰고 12달이 한 화면에','모바일: ＋추가·⚠ 버튼을 흐리게 두지 않음 (터치는 마우스 가까이 효과가 없음), 통계 탭이 옆으로 4px 밀리던 문제','모바일: 삭제 ✕ 버튼 터치 영역 36px 이상, 카드 탭 안내문 \'왼쪽\' → \'위\'','설정 > 앱 설정에 경량화 ON / OFF 2개 추가 (기본 OFF, 장단점 설명 포함) — 스냅샷 줄이기(10개 → 3개) · 구매목록 나눠 그리기(100개씩, 아래로 내리면 자동으로 이어서)','저장 공간이 가득 차면 조용히 넘어가지 않고 알림 — 스냅샷이 넘치면 스냅샷을 비우고 데이터는 저장','카드 월 혜택: 그 달을 직접 켜거나 끄지 않았으면 직전 달 설정을 이어받음 — 지난달 적용이면 이번 달도 자동 적용 (카드 탭·마법사 스위치 옆에 \'지난달에 이어 자동\' 표시, 끄면 그 달만 꺼짐)','방출 탭 썸네일 2열: 글씨 1.4배','기간설정에 기본 기간 추가: 올해 / 작년 / 이번달 / 이번주(월~일) / 오늘 — 누르면 바로 적용','기간설정에 월 고르기 추가: 연도를 ◀ ▶ 로 넘기고 월을 누르면 그 달 1일~말일로 바로 적용','검색창 렉 줄임: 운송장·금액·날짜 모드에서 한글 등 검색 조건이 안 되는 글자를 치면 목록을 다시 그리지 않음 (전에는 칠 때마다 전체 목록을 다시 그림) · 한글 조합 중에는 자모마다 그리지 않고 잠깐 모았다가 한 번에','설정 > 앱 설정에 \x27방출 항목 흐리게\x27 ON / OFF 추가 — 끄면 구매목록·그룹 보기·통계 상세의 방출 상품도 다른 상품과 같은 밝기 (기본 ON)']],
   ['26.11.27',['묶음 마법사 수수료 분배: 외화가 같은 상품은 (결제금액 + 수수료) 총액이 같게 나눔 — 한화 총액이 홀수라 생긴 1원 차이를 수수료에서 메움 (전에는 1원 많은 쪽이 수수료도 1원 더 받아 2원 차이)','카드 혜택 적용 범위: 카드 탭 혜택 표에 \x27적용\x27 칸 추가 — 모두 / 국내 / 해외 (기본 모두)','카드·묶음 마법사 카드 단계에 결제 구분 국내 / 해외 선택 — 외화 금액이 있으면 해외로 자동 선택, 국내는 수수료 0 · 다른 구분 전용 혜택은 빠짐','위시 썸네일 보기: 열이 적을수록 썸네일 크게 (5열 기본 · 4열 1.5배 · 3열 2배)','방출 탭 썸네일 보기: 카드를 누르면 카드보기 대신 수정 창 · 2열이면 썸네일 2배','구매 유형 · 배송·방출 현황 막대를 설정에서 통계 탭 구매 히스토리 바로 위로 옮김','랭킹 탭 이름을 결산으로 바꾸고 항목 제목의 이모지 제거','통계 구매 히스토리 가로 스크롤바를 굵게']],
   ['26.11.25',['애니메이션 부담 줄이기: 브라우저 창이 비활성(게임 등 다른 프로그램 사용 중)이거나 숨겨지면 모든 애니메이션 자동 일시정지 — 다시 클릭하면 이어서','설정 > 앱 설정에 \'애니메이션\' 추가 — 기본 / 가벼움(회전·투명도만 움직여 그리기 부담↓) / 끄기(정지된 모양만)','국제 브랜드에 \'비자 1.0%\' 추가 — 같은 비자라도 카드마다 브랜드율이 다름 (KB 굿데이 올림 1.0% · 롯데·삼성 1.1%)','KB 굿데이 올림(비자) 청구 사례 23·24 1원 단위 일치 확인 (브랜드·서비스 수수료 모두 센트 반올림)']],
   ['26.11.21',['카드 혜택 한도: 같은 날 결제끼리는 먼저 카드 혜택을 넣은 결제가 한도를 먼저 다 씀 (전에는 코드 순이라 나중에 넣은 배송비가 앞서 한도를 나눠 가짐)','예전 기록(입력 시각 없음)은 같은 상품이면 결제칸 순서(예약→잔금→전액→중고거래→배송비→기타)로 — 불러올 때 한 번 다시 계산']],
@@ -6056,7 +6111,11 @@ function toggleRow(id){openRows[id]=!openRows[id];renderOrder();}
 // 같은 종류끼리는 OR(하나라도 맞으면), 다른 종류끼리는 AND(모두 맞아야)
 let _sqMode='text', _sqChips=[];
 const SQ_PH={text:'🔍 이름·상호 검색 → Enter로 고정 (여러 개: 미토스 / 엑시아)',amt:'금액 (예: 250000 · 480 · 10000~50000)',date:'날짜 (예: 26-10-01 · 26-10)',track:'운송장 번호 (일부만 입력해도 됨 · 예: 6894 / 5512)'};
+// 모바일: 지금 켜진 버튼을 누르면 다른 버튼을 펼치고, 하나를 고르면 다시 접힘
+function sqMobTog(id,same){const el=document.getElementById(id);if(!el||!matchMedia('(max-width:760px)').matches)return false;
+  if(same&&!el.classList.contains('open')){el.classList.add('open');return true;}el.classList.remove('open');return false;}
 function sqSetMode(m){
+  if(sqMobTog('sq-modes',m===_sqMode))return;
   _sqMode=m;
   document.querySelectorAll('#sq-modes button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
   const inp=document.getElementById('search-order');if(inp){inp.placeholder=SQ_PH[m];inp.focus();}
@@ -6133,7 +6192,7 @@ function sqActiveChips(){
 }
 // OR: 검색어 중 하나라도 맞으면 / AND: 모든 검색어가 맞아야
 let _sqLogic='or';try{if(localStorage.getItem('sqLogic')==='and')_sqLogic='and';}catch(e){}
-function sqSetLogic(l){_sqLogic=l;try{localStorage.setItem('sqLogic',l);}catch(e){}sqSyncLogic();renderOrder();}
+function sqSetLogic(l){if(sqMobTog('sq-logic',l===_sqLogic))return;_sqLogic=l;try{localStorage.setItem('sqLogic',l);}catch(e){}sqSyncLogic();renderOrder();}
 function sqSyncLogic(){document.querySelectorAll('#sq-logic button').forEach(b=>b.classList.toggle('on',b.dataset.l===_sqLogic));}
 // 검색창 입력: 검색 조건이 그대로면 다시 그리지 않음 (운송장·금액·날짜 모드의 한글처럼 조건이 안 되는 글자)
 // 한글 조합 중(ㅎ→하→한)에는 자모마다 그리지 않고 잠시 모았다가 한 번에
@@ -7027,10 +7086,10 @@ function toggleSelectAll(on){
 // 전체선택 체크박스 상태(전체/일부/없음) 갱신
 function syncSelectAll(){
   const el=document.getElementById('sel-all'); if(!el)return;
-  const boxes=[...document.querySelectorAll('#tbody-order .row-sel')];
-  const on=boxes.filter(b=>b.checked).length;
-  el.checked = boxes.length>0 && on===boxes.length;
-  el.indeterminate = on>0 && on<boxes.length;
+  const ids=getSorted().map(o=>o.id);
+  const on=ids.filter(id=>selectedIds.has(id)).length;
+  el.checked = ids.length>0 && on===ids.length;
+  el.indeterminate = on>0 && on<ids.length;
 }
 
 function clearOrderSearch(){
@@ -7095,8 +7154,12 @@ function renderOrder(){
   statsEl.style.gridTemplateColumns=[...statsEl.children]
     .map(el=>el.querySelector('.stat-value')?.dataset.w==='amt'?'1.75fr':'1fr')
     .join(' ');
+  // 나눠 그리기(설정): 검색·필터·정렬이 바뀌면 처음 100개부터
+  const _lite=liteGet('liteList');
+  if(_lite){const sig=JSON.stringify([sqActiveChips(),colFilters,sortKey,sortDir]);if(sig!==_ordSig){_ordSig=sig;_ordLimit=ORD_CHUNK;}}
+  const shown=_lite?data.slice(0,_ordLimit):data,rest=data.length-shown.length;
   let html='';
-  data.forEach(o=>{
+  shown.forEach(o=>{
     const isOpen=!!openRows[o.id],tc=totalCost(o),mp=mainPrice(o),status=calcStatus(o);
     const grpKey=getGroupKey(o),grpColor=grpKey?getGroupColor(grpKey):null,colorIdx=getGroupColorIdx(o);
     const couponKrw=couponTotalKrw(o);
@@ -7182,9 +7245,11 @@ function renderOrder(){
       <td><button class="del-btn" onclick="event.stopPropagation();if(confirm('삭제?')){pcBeforeOrderDelete(${o.id});orders=orders.filter(i=>i.id!==${o.id});pcSettle();renderOrder();autoSave();}">✕</button></td>
     </tr>`;
   });
+  if(rest>0)html+=`<tr class="ord-more"><td colspan="20"><button type="button" class="ord-more-btn" onclick="ordMore()">아래 ${Math.min(rest,ORD_CHUNK)}개 더 보기 <span>(남은 ${rest}개)</span></button></td></tr>`;
   const _sy=window.scrollY;
   document.getElementById('tbody-order').innerHTML=html;
-  renderOrderMobile(data);
+  renderOrderMobile(shown,rest);
+  ordWatchMore();
   wBrkFit();
   syncSelectAll();
   if(typeof updateScrollBtns==='function')updateScrollBtns();
@@ -7200,11 +7265,23 @@ function renderOrder(){
   }
 }
 
+// 나눠 그리기: 더 보기 버튼이 화면에 가까워지면 자동으로 다음 100개
+function ordMore(){_ordLimit+=ORD_CHUNK;renderOrder();}
+function ordWatchMore(){
+  if(_ordIO){_ordIO.disconnect();}
+  if(!('IntersectionObserver' in window))return;
+  const bs=[...document.querySelectorAll('.ord-more-btn')].filter(b=>b.offsetParent);if(!bs.length)return;
+  _ordIO=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){_ordIO.disconnect();ordMore();}},{rootMargin:'600px 0px'});
+  bs.forEach(b=>_ordIO.observe(b));
+}
+// 특정 상품으로 이동할 때: 아직 안 그린 위치면 거기까지 그림
+function ordEnsureShown(id){if(!liteGet('liteList'))return;const i=getSorted().findIndex(o=>o.id===id);if(i>=_ordLimit){_ordLimit=Math.ceil((i+1)/ORD_CHUNK)*ORD_CHUNK;}}
+
 // ── 모바일 ──────────────────────────────────────────────────
 var MQ_MOBILE=window.matchMedia('(max-width:760px)');
 function isMobile(){return window.matchMedia('(max-width:760px)').matches;}
 // 구매목록 카드형 (모바일에서만 그림 — PC는 표)
-function renderOrderMobile(data){
+function renderOrderMobile(data,rest){
   const el=document.getElementById('order-mlist');if(!el)return;
   if(!isMobile()){if(el.innerHTML)el.innerHTML='';return;}
   mSyncBar();
@@ -7225,7 +7302,7 @@ function renderOrderMobile(data){
         <div onclick="event.stopPropagation()">${statusCellHtml(o,status)}</div>
       </div>
     </div>`;
-  }).join('');
+  }).join('')+(rest>0?`<button type="button" class="ord-more-btn m" onclick="ordMore()">아래 ${Math.min(rest,ORD_CHUNK)}개 더 보기 <span>(남은 ${rest}개)</span></button>`:'');
 }
 // 모바일 정렬/상태 필터 바
 function mSyncBar(){
@@ -7720,21 +7797,21 @@ function renderWish(){
   if(_wishView==='card'){renderWishCards(data);return;}
 
   document.getElementById('tbody-wish').innerHTML=data.map(w=>`
-    <div data-gdrag="wish:${w.id}" title="${w.groupId&&gById('wish',w.groupId)?'그룹: '+gById('wish',w.groupId).name.replace(/"/g,'&quot;')+' · ':''}끌어서 그룹으로 이동" style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:5px 8px;display:flex;align-items:center;gap:6px;min-width:0;position:relative;">
+    <div class="wish-row" data-gdrag="wish:${w.id}" title="${w.groupId&&gById('wish',w.groupId)?'그룹: '+gById('wish',w.groupId).name.replace(/"/g,'&quot;')+' · ':''}끌어서 그룹으로 이동" style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:5px 8px;display:flex;align-items:center;gap:6px;min-width:0;position:relative;">
       ${imgThumbHtml(w,'wish')}
-      <select onchange="wishes.find(i=>i.id===${w.id}).figType=this.value;renderWish();autoSave()" style="font-size:12px;width:56px;border:none;background:transparent;color:${FIG_COL[w.figType]||'var(--text2)'};font-weight:700;outline:none;flex-shrink:0;">${FIG_TYPES.map(t=>`<option value="${t}" ${t===w.figType?'selected':''}>${FIG_SHORT[t]||t}</option>`).join('')}</select>
-      <div class="ac-wrap" style="flex:5;min-width:0;">
+      <select class="wr-ty" onchange="wishes.find(i=>i.id===${w.id}).figType=this.value;renderWish();autoSave()" style="font-size:12px;width:56px;border:none;background:transparent;color:${FIG_COL[w.figType]||'var(--text2)'};font-weight:700;outline:none;flex-shrink:0;">${FIG_TYPES.map(t=>`<option value="${t}" ${t===w.figType?'selected':''}>${FIG_SHORT[t]||t}</option>`).join('')}</select>
+      <div class="ac-wrap wr-nm" style="flex:5;min-width:0;">
         <input type="text" class="wish-ac-name" data-wid="${w.id}" value="${w.charName||''}" autocomplete="off" onchange="wishes.find(i=>i.id===${w.id}).charName=this.value;autoSave()" style="font-size:16px;font-weight:600;border:none;background:transparent;color:var(--text);outline:none;width:100%;min-width:0;" placeholder="캐릭터명">
       </div>
-      <div class="ac-wrap" style="flex:4;min-width:0;">
+      <div class="ac-wrap wr-mk" style="flex:4;min-width:0;">
         <input type="text" class="wish-ac-maker" data-wid="${w.id}" value="${w.maker||''}" autocomplete="off" onchange="wishes.find(i=>i.id===${w.id}).maker=this.value;autoSave()" style="font-size:13px;color:var(--text2);border:none;background:transparent;outline:none;width:100%;min-width:0;" placeholder="제조사">
       </div>
-      <button class="btn" onclick="event.stopPropagation();openWishEdit(${w.id})" style="font-size:13px;padding:4px 10px;flex-shrink:0;" title="수정">✏️ 수정</button>
-      <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;width:106px;">
+      <button class="btn wr-ed" onclick="event.stopPropagation();openWishEdit(${w.id})" style="font-size:13px;padding:4px 10px;flex-shrink:0;" title="수정">✏️ 수정</button>
+      <div class="wr-pr" style="display:flex;align-items:center;gap:8px;flex-shrink:0;width:106px;">
         <span style="font-size:14px;color:var(--text2);flex-shrink:0;visibility:${w.price?'visible':'hidden'};">￦</span>
         <input type="number" value="${w.price||''}" oninput="const ww=wishes.find(i=>i.id===${w.id});if(ww){ww.price=Number(this.value)||0;renderWishStats();autoSave();}" class="mono" style="text-align:left;width:83px;font-size:14px;font-weight:700;border:none;background:transparent;color:var(--text);outline:none;padding:0;" placeholder="가격">
       </div>
-      <button class="del-btn" onclick="if(confirm('위시리스트에서 삭제할까요?')){wishes=wishes.filter(i=>i.id!==${w.id});renderWish();autoSave();}">✕</button>
+      <button class="del-btn wr-x" onclick="if(confirm('위시리스트에서 삭제할까요?')){wishes=wishes.filter(i=>i.id!==${w.id});renderWish();autoSave();}">✕</button>
     </div>`).join('');
   attachWishAC();
 }
@@ -8003,7 +8080,7 @@ function addInlineRow(){
   };
   orders.unshift(newOrder); // 맨 위에 추가
   openRows[newId]=true;      // 상세 칸을 펼친 상태로 시작
-  renderOrder();autoSave();
+  ordEnsureShown(newId);renderOrder();autoSave();
   // 정렬·필터에 따라 새 행의 위치가 달라지므로 id로 찾아 이동
   setTimeout(()=>{
     const row=document.querySelector(`#tbody-order tr[data-oid="${newId}"]`);
@@ -8711,11 +8788,19 @@ function saveData(){
       const hasToday=snaps.length>0&&new Date(snaps[0].time).toDateString()===today;
       if(prevCount!==-1 && (orders.length!==prevCount || !hasToday)){
         snaps.unshift({time:new Date().toISOString(),data:prev,count:prevCount});
-        if(snaps.length>MAX_SNAPSHOTS)snaps=snaps.slice(0,MAX_SNAPSHOTS);
+        if(snaps.length>snapMax())snaps=snaps.slice(0,snapMax());
         localStorage.setItem(SNAPSHOT_KEY,JSON.stringify(snaps));
+      }else if(snapMax()<MAX_SNAPSHOTS){
+        // 개수를 줄인 뒤 남아 있는 옛 스냅샷도 정리
+        const ss=JSON.parse(localStorage.getItem(SNAPSHOT_KEY)||'[]');if(ss.length>snapMax())localStorage.setItem(SNAPSHOT_KEY,JSON.stringify(ss.slice(0,snapMax())));
       }
-    }catch(e){}
-    localStorage.setItem(STORAGE_KEY,payload);
+    }catch(e){
+      // 스냅샷 저장 실패(용량 부족) — 본 데이터 저장을 위해 스냅샷을 비우고 알림
+      try{localStorage.removeItem(SNAPSHOT_KEY);}catch(_){}
+      setTimeout(()=>showToast('브라우저 저장 공간이 부족해 되돌리기 스냅샷을 비웠어요 (데이터는 저장됨)','warn'),300);
+    }
+    try{localStorage.setItem(STORAGE_KEY,payload);}
+    catch(e){showToast('브라우저 저장 공간이 가득 차 저장하지 못했어요 — 설정에서 \'스냅샷 줄이기\'를 켜거나 구글 동기화를 사용하세요','error');updateSaveStatus(false,null);return;}
     showToast('✅ 저장 완료!','success');
     updateSaveStatus(true,new Date().toISOString());
     if(typeof gdAfterLocalSave==='function')gdAfterLocalSave(); // 드라이브 동기화(연결 시) / 미동기화 표시(끊김 시)
@@ -9242,7 +9327,7 @@ function scrollToOrder(id){
     // 현재 필터링에서 해당 항목이 보이는지 확인
     const o=orders.find(i=>i.id===id);if(!o)return;
     // 강조 표시를 위해 잠시 하이라이트
-    renderOrder();
+    ordEnsureShown(id);renderOrder();
     setTimeout(()=>{
       // tbody에서 해당 id 행 찾기
       const rows=document.querySelectorAll('#tbody-order tr');
@@ -10336,21 +10421,23 @@ function renderBarChart(data, mode){
   const labels=document.getElementById('stats-chart-labels');
   const maxAmt=Math.max(...data.map(d=>d.amount),1);
   const maxH=108;
+  const mob=innerWidth<=760, cw=mob?0:28;   // 모바일: 화면 폭에 맞춰 줄어듦
+  const amtTxt=a=>!mob||a<10000?a.toLocaleString('ko-KR'):(a>=1e8?(Math.round(a/1e7)/10)+'억':Math.round(a/1e4)+'만');
   const palette=['#7b6cff','#4ecfcf','#4ecb71','#ffd166','#ff8c42','#ff6b9d','#a8dadc','#e9c46a','#90e0ef','#cdb4db','#b7e4c7','#ffc8dd'];
 
   chart.innerHTML=data.map((d,i)=>{
     const h=Math.max(Math.round((d.amount/maxAmt)*maxH),d.amount?2:0);
     const isSelected=_selectedPeriod===d.key;
     const barColor=isSelected?'#ffd166':palette[i%palette.length];
-    return`<div style="display:flex;flex-direction:column;align-items:center;gap:2px;flex:1;min-width:28px;cursor:${d.amount?'pointer':'default'};"
+    return`<div style="display:flex;flex-direction:column;align-items:center;gap:2px;flex:1;min-width:${cw}px;cursor:${d.amount?'pointer':'default'};"
       onclick="${d.amount?`selectStatsPeriod('${d.key}',${i})`:''}">
-      <div style="font-size:11px;color:var(--text2);text-align:center;white-space:nowrap;line-height:1.4;">${d.amount?d.amount.toLocaleString('ko-KR'):''}<br>${d.count?d.count+'개':''}</div>
+      <div style="font-size:${mob?10:11}px;color:var(--text2);text-align:center;white-space:nowrap;line-height:1.4;">${d.amount?amtTxt(d.amount):''}<br>${d.count?d.count+'개':''}</div>
       <div style="width:100%;background:${barColor};opacity:${d.amount?1:0.1};border-radius:3px 3px 0 0;height:${h}px;min-height:${d.amount?3:1}px;transition:all .2s;box-shadow:${isSelected?'0 0 8px #ffd166':'none'};"
         title="${d.label}: ${fmtW(d.amount)} (${d.count}개)"></div>
     </div>`;
   }).join('');
 
-  labels.innerHTML=data.map(d=>`<div style="flex:1;min-width:32px;text-align:center;font-size:11px;color:${_selectedPeriod===d.key?'var(--yellow)':'var(--text2)'};white-space:nowrap;font-weight:${_selectedPeriod===d.key?700:400};">${d.label}</div>`).join('');
+  labels.innerHTML=data.map(d=>`<div style="flex:1;min-width:${mob?0:28}px;text-align:center;font-size:${mob?10:11}px;color:${_selectedPeriod===d.key?'var(--yellow)':'var(--text2)'};white-space:nowrap;font-weight:${_selectedPeriod===d.key?700:400};">${d.label}</div>`).join('');
 
   // 이미 선택된 기간이 있으면 상세 렌더
   if(_selectedPeriod){
