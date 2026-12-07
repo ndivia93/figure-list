@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta name="build" content="2026-12-08 00:21">
+<meta name="build" content="2026-12-08 00:33">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>피규어 구매 리스트 v125</title>
@@ -855,6 +855,16 @@ body:has(.modal-overlay.show) #sq-dock{display:none !important;}
 #search-order-clear{position:static !important;transform:none !important;flex:0 0 auto;}
 #sq-range-pop{position:fixed;z-index:3000;background:var(--surface);border:1px solid var(--gborder);border-radius:var(--r);padding:12px;box-shadow:0 14px 34px rgba(0,0,0,.5);display:none;width:250px;}
 #sq-range-pop.show{display:block;}
+.sq-rp-presets{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px;}
+.sq-rp-presets button,.sq-rp-months button,.sq-rp-year button{font-family:inherit;font-size:12px;font-weight:700;padding:5px 8px;border-radius:var(--rs);border:1px solid var(--border2);background:var(--surface2);color:var(--text2);cursor:pointer;}
+.sq-rp-presets button{flex:1 1 auto;}
+.sq-rp-presets button:hover,.sq-rp-months button:hover,.sq-rp-year button:hover{border-color:var(--accent);color:var(--accent);}
+.sq-rp-year{display:flex;align-items:center;gap:6px;margin:2px 0 6px;}
+.sq-rp-year b{font-size:13px;color:var(--text);min-width:52px;text-align:center;}
+.sq-rp-year button{padding:3px 8px;}
+.sq-rp-year span{margin-left:auto;font-size:11px;color:var(--text3);}
+.sq-rp-months{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:4px;}
+.sq-rp-months button.now{border-color:var(--accent);color:var(--accent);}
 #sq-range-pop label{display:block;font-size:11px;color:var(--text2);margin:6px 0 3px;}
 #sq-range-pop input{width:100%;box-sizing:border-box;background:var(--surface2);border:1px solid var(--border);border-radius:var(--rs);color:var(--text);padding:7px 8px;font-family:inherit;font-size:13px;color-scheme:dark;}
 @media (max-width:760px){
@@ -1916,10 +1926,13 @@ body.am-linking #am-costs .cost-field{outline:1px dashed var(--accent);outline-o
       <button type="button" data-m="date" onclick="sqSetMode('date')" title="결제일·구매일·발매일·배송일 등 (26-10-01 / 26-10)">날짜</button>
       <button type="button" data-m="track" onclick="sqSetMode('track')" title="국내·해외 운송장 번호 (일부만 입력해도 됨)">운송장</button>
     </div>
-    <input type="text" id="search-order" placeholder="🔍 이름·상호 검색 → Enter로 고정 (여러 개: 미토스 / 엑시아)" oninput="renderOrder()" onkeydown="sqKey(event)" autocomplete="off">
+    <input type="text" id="search-order" placeholder="🔍 이름·상호 검색 → Enter로 고정 (여러 개: 미토스 / 엑시아)" oninput="sqInput(event)" oncompositionend="sqInput(event)" onkeydown="sqKey(event)" autocomplete="off">
     <button type="button" id="sq-range-btn" onclick="sqToggleRange(event)" title="기간으로 검색">기간설정</button>
     <div id="sq-range-pop" onclick="event.stopPropagation()">
-      <div style="font-size:13px;font-weight:700;margin-bottom:4px;">기간 설정</div>
+      <div style="font-size:13px;font-weight:700;margin-bottom:6px;">기간 설정</div>
+      <div class="sq-rp-presets"><button type="button" onclick="sqPreset('year')">올해</button><button type="button" onclick="sqPreset('lastyear')">작년</button><button type="button" onclick="sqPreset('month')">이번달</button><button type="button" onclick="sqPreset('week')">이번주</button><button type="button" onclick="sqPreset('today')">오늘</button></div>
+      <div class="sq-rp-year"><button type="button" onclick="sqRpYear(-1)">◀</button><b id="sq-rp-y"></b><button type="button" onclick="sqRpYear(1)">▶</button><span>월을 누르면 바로 적용</span></div>
+      <div class="sq-rp-months" id="sq-rp-months"></div>
       <label>시작일</label><input type="date" id="sq-from">
       <label>마지막일</label><input type="date" id="sq-to">
       <div style="display:flex;gap:6px;justify-content:flex-end;margin-top:10px;">
@@ -4925,7 +4938,7 @@ function pcDelCard(issId,cardId){
 }
 // ── 패치노트 (최신순, 짧게) ──
 const PATCH_NOTES=[
-  ['26.12.08',['설정 > 앱 설정에 \x27방출 항목 흐리게\x27 ON / OFF 추가 — 끄면 구매목록·그룹 보기·통계 상세의 방출 상품도 다른 상품과 같은 밝기 (기본 ON)']],
+  ['26.12.08',['기간설정에 기본 기간 추가: 올해 / 작년 / 이번달 / 이번주(월~일) / 오늘 — 누르면 바로 적용','기간설정에 월 고르기 추가: 연도를 ◀ ▶ 로 넘기고 월을 누르면 그 달 1일~말일로 바로 적용','검색창 렉 줄임: 운송장·금액·날짜 모드에서 한글 등 검색 조건이 안 되는 글자를 치면 목록을 다시 그리지 않음 (전에는 칠 때마다 전체 목록을 다시 그림) · 한글 조합 중에는 자모마다 그리지 않고 잠깐 모았다가 한 번에','설정 > 앱 설정에 \x27방출 항목 흐리게\x27 ON / OFF 추가 — 끄면 구매목록·그룹 보기·통계 상세의 방출 상품도 다른 상품과 같은 밝기 (기본 ON)']],
   ['26.11.27',['묶음 마법사 수수료 분배: 외화가 같은 상품은 (결제금액 + 수수료) 총액이 같게 나눔 — 한화 총액이 홀수라 생긴 1원 차이를 수수료에서 메움 (전에는 1원 많은 쪽이 수수료도 1원 더 받아 2원 차이)','카드 혜택 적용 범위: 카드 탭 혜택 표에 \x27적용\x27 칸 추가 — 모두 / 국내 / 해외 (기본 모두)','카드·묶음 마법사 카드 단계에 결제 구분 국내 / 해외 선택 — 외화 금액이 있으면 해외로 자동 선택, 국내는 수수료 0 · 다른 구분 전용 혜택은 빠짐','위시 썸네일 보기: 열이 적을수록 썸네일 크게 (5열 기본 · 4열 1.5배 · 3열 2배)','방출 탭 썸네일 보기: 카드를 누르면 카드보기 대신 수정 창 · 2열이면 썸네일 2배','구매 유형 · 배송·방출 현황 막대를 설정에서 통계 탭 구매 히스토리 바로 위로 옮김','랭킹 탭 이름을 결산으로 바꾸고 항목 제목의 이모지 제거','통계 구매 히스토리 가로 스크롤바를 굵게']],
   ['26.11.25',['애니메이션 부담 줄이기: 브라우저 창이 비활성(게임 등 다른 프로그램 사용 중)이거나 숨겨지면 모든 애니메이션 자동 일시정지 — 다시 클릭하면 이어서','설정 > 앱 설정에 \'애니메이션\' 추가 — 기본 / 가벼움(회전·투명도만 움직여 그리기 부담↓) / 끄기(정지된 모양만)','국제 브랜드에 \'비자 1.0%\' 추가 — 같은 비자라도 카드마다 브랜드율이 다름 (KB 굿데이 올림 1.0% · 롯데·삼성 1.1%)','KB 굿데이 올림(비자) 청구 사례 23·24 1원 단위 일치 확인 (브랜드·서비스 수수료 모두 센트 반올림)']],
   ['26.11.21',['카드 혜택 한도: 같은 날 결제끼리는 먼저 카드 혜택을 넣은 결제가 한도를 먼저 다 씀 (전에는 코드 순이라 나중에 넣은 배송비가 앞서 한도를 나눠 가짐)','예전 기록(입력 시각 없음)은 같은 상품이면 결제칸 순서(예약→잔금→전액→중고거래→배송비→기타)로 — 불러올 때 한 번 다시 계산']],
@@ -6112,6 +6125,20 @@ function sqActiveChips(){
 let _sqLogic='or';try{if(localStorage.getItem('sqLogic')==='and')_sqLogic='and';}catch(e){}
 function sqSetLogic(l){_sqLogic=l;try{localStorage.setItem('sqLogic',l);}catch(e){}sqSyncLogic();renderOrder();}
 function sqSyncLogic(){document.querySelectorAll('#sq-logic button').forEach(b=>b.classList.toggle('on',b.dataset.l===_sqLogic));}
+// 검색창 입력: 검색 조건이 그대로면 다시 그리지 않음 (운송장·금액·날짜 모드의 한글처럼 조건이 안 되는 글자)
+// 한글 조합 중(ㅎ→하→한)에는 자모마다 그리지 않고 잠시 모았다가 한 번에
+var _sqInpSig=null,_sqImeT=null;   // var: 불러오는 중 renderOrder 가 먼저 불려도 오류 없게
+function sqInput(e){
+  clearTimeout(_sqImeT);
+  if(e&&e.type==='input'&&e.isComposing){_sqImeT=setTimeout(sqInputNow,150);return;}
+  sqInputNow();
+}
+function sqInputNow(){
+  clearTimeout(_sqImeT);
+  const sig=JSON.stringify([_sqMode,_sqLogic,sqActiveChips()]);
+  if(sig===_sqInpSig)return;
+  renderOrder();_sqInpSig=sig;
+}
 function sqMatch(o){
   const list=sqActiveChips();if(!list.length)return true;
   return _sqLogic==='and'?list.every(c=>sqMatchOne(o,c)):list.some(c=>sqMatchOne(o,c));
@@ -6138,7 +6165,8 @@ function sqToggleRange(e){
   if(p.classList.contains('show')){p.classList.remove('show');return;}
   const r=document.getElementById('sq-range-btn').getBoundingClientRect();
   if(innerWidth<=760){p.style.left='12px';p.style.right='12px';p.style.width='auto';}
-  else{p.style.width='250px';p.style.right='auto';p.style.left=Math.round(Math.max(12,Math.min(r.right-250,innerWidth-262)))+'px';}
+  else{p.style.width='280px';p.style.right='auto';p.style.left=Math.round(Math.max(12,Math.min(r.right-280,innerWidth-292)))+'px';}
+  sqRpRender();
   p.style.top='-9999px';p.classList.add('show');
   const h=p.offsetHeight;   // 검색창이 화면 아래에 있으므로 위쪽으로 열기
   p.style.top=Math.round(r.top-h-8>8?r.top-h-8:r.bottom+6)+'px';
@@ -6149,9 +6177,31 @@ function sqAddRange(){
   if(!f&&!t){showToast('시작일 또는 마지막일을 선택해주세요','warn');return;}
   let a=f?sqDateKey(f):'000000',b=t?sqDateKey(t):'999999';if(a>b)[a,b]=[b,a];
   const lab=(f?a.replace(/(\d{2})(?=\d)/g,'$1-'):'처음')+' ~ '+(t?b.replace(/(\d{2})(?=\d)/g,'$1-'):'지금');
-  _sqChips.push({t:'range',v:{from:a,to:b},label:lab});
-  sqCloseRange();sqRenderChips();renderOrder();
+  sqPushRange(a,b,lab);
 }
+function sqPushRange(a,b,lab){_sqChips.push({t:'range',v:{from:a,to:b},label:lab});sqCloseRange();sqRenderChips();renderOrder();}
+// 기본 기간: 올해 / 작년 / 이번달 / 이번주(월~일) / 오늘 — 누르면 바로 적용
+function sqYmdKey(d){return String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');}
+function sqKeyLab(k){return k.replace(/(\d{2})(?=\d)/g,'$1-');}
+function sqPreset(p){
+  const n=new Date(),y=n.getFullYear(),m=n.getMonth();let a,b,nm;
+  if(p==='year'){a=new Date(y,0,1);b=new Date(y,11,31);nm='올해';}
+  else if(p==='lastyear'){a=new Date(y-1,0,1);b=new Date(y-1,11,31);nm='작년';}
+  else if(p==='month'){a=new Date(y,m,1);b=new Date(y,m+1,0);nm='이번달';}
+  else if(p==='week'){const dw=(n.getDay()+6)%7;a=new Date(y,m,n.getDate()-dw);b=new Date(y,m,n.getDate()-dw+6);nm='이번주';}
+  else{a=n;b=n;nm='오늘';}
+  const ka=sqYmdKey(a),kb=sqYmdKey(b);
+  sqPushRange(ka,kb,nm+' '+(ka===kb?sqKeyLab(ka):sqKeyLab(ka)+' ~ '+sqKeyLab(kb)));
+}
+// 월 고르기: 연도를 넘기고 월을 누르면 그 달 1일~말일로 바로 적용
+let _sqRpY=new Date().getFullYear();
+function sqRpYear(d){_sqRpY+=d;sqRpRender();}
+function sqRpRender(){
+  const yb=document.getElementById('sq-rp-y'),box=document.getElementById('sq-rp-months');if(!yb||!box)return;
+  const n=new Date();yb.textContent=_sqRpY+'년';
+  box.innerHTML=Array.from({length:12},(_,i)=>`<button type="button" class="${_sqRpY===n.getFullYear()&&i===n.getMonth()?'now':''}" onclick="sqPickMonth(${i})">${i+1}월</button>`).join('');
+}
+function sqPickMonth(i){const a=sqYmdKey(new Date(_sqRpY,i,1)),b=sqYmdKey(new Date(_sqRpY,i+1,0));sqPushRange(a,b,String(_sqRpY).slice(2)+'년 '+(i+1)+'월');}
 (function(){let raf=0,mx=-1e4,my=-1e4;
   document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;if(raf)return;raf=requestAnimationFrame(()=>{raf=0;
     const dk=document.getElementById('sq-dock');if(!dk||dk.style.display==='none')return;
@@ -6980,6 +7030,7 @@ function clearOrderSearch(){
   renderOrder();
 }
 function renderOrder(){
+  _sqInpSig=null;   // 다른 곳에서 다시 그리면 검색창 다음 입력은 꼭 그림
   const data=getSorted();
   // 결산 집계 대상 — 체크된 행이 있으면 그 행들만, 없으면 화면에 보이는 목록 전체
   const picked=data.filter(o=>selectedIds.has(o.id));
