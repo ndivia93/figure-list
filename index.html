@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta name="build" content="2026-12-08 00:33">
+<meta name="build" content="2026-12-08 00:38">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>피규어 구매 리스트 v125</title>
@@ -4304,7 +4304,12 @@ function bmwSkipHtml(){
       return `<label class="${on?'':'off'}${fee?' fee':''}"><input type="checkbox" ${on?'checked':''} ${fee?'disabled':''} onchange="bmwToggleSkip('${k}',this.checked)"><span class="n">${pcEsc(o?o.charName||'(이름없음)':'?')} <em>${fee?'수수료':(f.startsWith('extra')?extraLabel(f):BM_FIELDS[f]||f)}</em></span><b class="mono">￦ ${bmwKeyKrw(k).toLocaleString('ko-KR')}</b>${fee?'<small>수수료 — 제외</small>':''}</label>`;}).join('')}</div>`;
 }
 // 카드·월별 혜택 적용 여부 (기본: 꺼짐 → 켤 때 확인 후 고정)
-function pcMonthOn(card,month){return !!(card&&card.months&&card.months[month]&&card.months[month].on);}
+// 월 혜택 켜짐 여부 — 그 달을 직접 켜거나 끈 적이 없으면 직전 달 설정을 이어받음 (지난달 적용 → 이번 달도 자동 적용)
+function pcPrevMonth(m){let [y,mm]=String(m).split('-').map(Number);mm--;if(mm<1){mm=12;y--;}return y+'-'+String(mm).padStart(2,'0');}
+function pcMonthState(card,month){const ms=card&&card.months;if(!ms||!month)return null;let m=month;
+  for(let i=0;i<60;i++){const e=ms[m];if(e&&e.on!=null)return {on:!!e.on,from:m};m=pcPrevMonth(m);}return null;}
+function pcMonthOn(card,month){const st=pcMonthState(card,month);return !!(st&&st.on);}
+function pcMonthInherited(card,month){const st=pcMonthState(card,month);return !!(st&&st.on&&st.from!==month);}
 function pcMonthLocked(card,month){return !!(card&&card.months&&card.months[month]&&card.months[month].locked);}
 function pcMonthLabel(m){const [y,mm]=String(m).split('-');return Number(mm)+'월';}
 // 혜택 계산 (공용)
@@ -4360,7 +4365,12 @@ function bmwRegionHtml(){const r=bmwRegion(),auto=!_bmw.region;
 // 카드 혜택이 추가·수정·삭제되면 그 카드·달 전체를 날짜순으로 다시 계산 (먼저 결제한 것부터 한도 차감)
 let _pcTouched=new Set(),_pcInRecalc=false;
 // 불러온 뒤 한 번: 같은 날·같은 상품의 예전 카드 혜택 기록(입력 시각 없음)이 있으면 결제칸 순서대로 한도 다시 나눔
-function pcFixSameDayOrder(){try{const g={};
+function pcFixInheritMonths(){try{const seen=new Set();
+  Object.values(bundleCoupons||{}).forEach(bc=>{if(!pcBcLive(bc)||!bc.card||!bc.card.card||!bc.card.month)return;const k=bc.card.card+'|'+bc.card.month;if(seen.has(k))return;seen.add(k);
+    const iss=payCards.find(i=>(i.cards||[]).some(c=>c.id===bc.card.card));const card=pcCard(iss,bc.card.card);
+    if(card&&pcMonthInherited(card,bc.card.month))_pcTouched.add(k);});
+  if(_pcTouched.size){const n=pcSettle(true);if(n)setTimeout(()=>showToast(`지난달에 이어 자동 적용된 달의 카드 혜택 ${n}건을 다시 계산했어요`,'success'),900);}}catch(e){console.error(e);}}
+function pcFixSameDayOrder(){pcFixInheritMonths();try{const g={};
   Object.entries(bundleCoupons||{}).forEach(([code,bc])=>{if(!pcBcLive(bc)||!bc.card||bc.card.at||!bc.card.card||!bc.card.month)return;const m=/^@(\d+):/.exec(code);if(!m)return;
     const k=bc.card.card+'|'+bc.card.month+'|'+(bc.card.date||'')+'|'+m[1];(g[k]=g[k]||[]).push(bc);});
   let n=0;Object.values(g).forEach(a=>{if(a.length>1){_pcTouched.add(a[0].card.card+'|'+a[0].card.month);n++;}});
@@ -4445,7 +4455,7 @@ function pcMonthToggleHtml(card,month,ctx){
   return `<div class="pc-mtog ${on?'on':''}">
     <span class="lb">${lab} 혜택</span>
     <button type="button" class="sw ${on?'on':''}" ${lk?'disabled':''} onclick="pcSetMonth('${card.id}','${month}',${!on}${ctx?','+ctx:''})" title="${lk?'고정됨 — 해제 후 변경':'켜기/끄기'}"><i></i></button>
-    <span class="st">${on?'적용':'미적용'}</span>
+    <span class="st">${on?(pcMonthInherited(card,month)?'적용 <small style="color:var(--text3);font-weight:400;">· 지난달에 이어 자동</small>':'적용'):'미적용'}</span>
     ${lk?`<span class="lk">🔒 고정</span><button type="button" class="pc-mini-btn" style="border-color:var(--border2);background:transparent;color:var(--text2);" onclick="pcUnlockMonth('${card.id}','${month}')">해제</button>`:''}
   </div>`;
 }
@@ -4938,7 +4948,7 @@ function pcDelCard(issId,cardId){
 }
 // ── 패치노트 (최신순, 짧게) ──
 const PATCH_NOTES=[
-  ['26.12.08',['기간설정에 기본 기간 추가: 올해 / 작년 / 이번달 / 이번주(월~일) / 오늘 — 누르면 바로 적용','기간설정에 월 고르기 추가: 연도를 ◀ ▶ 로 넘기고 월을 누르면 그 달 1일~말일로 바로 적용','검색창 렉 줄임: 운송장·금액·날짜 모드에서 한글 등 검색 조건이 안 되는 글자를 치면 목록을 다시 그리지 않음 (전에는 칠 때마다 전체 목록을 다시 그림) · 한글 조합 중에는 자모마다 그리지 않고 잠깐 모았다가 한 번에','설정 > 앱 설정에 \x27방출 항목 흐리게\x27 ON / OFF 추가 — 끄면 구매목록·그룹 보기·통계 상세의 방출 상품도 다른 상품과 같은 밝기 (기본 ON)']],
+  ['26.12.08',['카드 월 혜택: 그 달을 직접 켜거나 끄지 않았으면 직전 달 설정을 이어받음 — 지난달 적용이면 이번 달도 자동 적용 (카드 탭·마법사 스위치 옆에 \'지난달에 이어 자동\' 표시, 끄면 그 달만 꺼짐)','방출 탭 썸네일 2열: 글씨 1.4배','기간설정에 기본 기간 추가: 올해 / 작년 / 이번달 / 이번주(월~일) / 오늘 — 누르면 바로 적용','기간설정에 월 고르기 추가: 연도를 ◀ ▶ 로 넘기고 월을 누르면 그 달 1일~말일로 바로 적용','검색창 렉 줄임: 운송장·금액·날짜 모드에서 한글 등 검색 조건이 안 되는 글자를 치면 목록을 다시 그리지 않음 (전에는 칠 때마다 전체 목록을 다시 그림) · 한글 조합 중에는 자모마다 그리지 않고 잠깐 모았다가 한 번에','설정 > 앱 설정에 \x27방출 항목 흐리게\x27 ON / OFF 추가 — 끄면 구매목록·그룹 보기·통계 상세의 방출 상품도 다른 상품과 같은 밝기 (기본 ON)']],
   ['26.11.27',['묶음 마법사 수수료 분배: 외화가 같은 상품은 (결제금액 + 수수료) 총액이 같게 나눔 — 한화 총액이 홀수라 생긴 1원 차이를 수수료에서 메움 (전에는 1원 많은 쪽이 수수료도 1원 더 받아 2원 차이)','카드 혜택 적용 범위: 카드 탭 혜택 표에 \x27적용\x27 칸 추가 — 모두 / 국내 / 해외 (기본 모두)','카드·묶음 마법사 카드 단계에 결제 구분 국내 / 해외 선택 — 외화 금액이 있으면 해외로 자동 선택, 국내는 수수료 0 · 다른 구분 전용 혜택은 빠짐','위시 썸네일 보기: 열이 적을수록 썸네일 크게 (5열 기본 · 4열 1.5배 · 3열 2배)','방출 탭 썸네일 보기: 카드를 누르면 카드보기 대신 수정 창 · 2열이면 썸네일 2배','구매 유형 · 배송·방출 현황 막대를 설정에서 통계 탭 구매 히스토리 바로 위로 옮김','랭킹 탭 이름을 결산으로 바꾸고 항목 제목의 이모지 제거','통계 구매 히스토리 가로 스크롤바를 굵게']],
   ['26.11.25',['애니메이션 부담 줄이기: 브라우저 창이 비활성(게임 등 다른 프로그램 사용 중)이거나 숨겨지면 모든 애니메이션 자동 일시정지 — 다시 클릭하면 이어서','설정 > 앱 설정에 \'애니메이션\' 추가 — 기본 / 가벼움(회전·투명도만 움직여 그리기 부담↓) / 끄기(정지된 모양만)','국제 브랜드에 \'비자 1.0%\' 추가 — 같은 비자라도 카드마다 브랜드율이 다름 (KB 굿데이 올림 1.0% · 롯데·삼성 1.1%)','KB 굿데이 올림(비자) 청구 사례 23·24 1원 단위 일치 확인 (브랜드·서비스 수수료 모두 센트 반올림)']],
   ['26.11.21',['카드 혜택 한도: 같은 날 결제끼리는 먼저 카드 혜택을 넣은 결제가 한도를 먼저 다 씀 (전에는 코드 순이라 나중에 넣은 배송비가 앞서 한도를 나눠 가짐)','예전 기록(입력 시각 없음)은 같은 상품이면 결제칸 순서(예약→잔금→전액→중고거래→배송비→기타)로 — 불러올 때 한 번 다시 계산']],
@@ -8121,27 +8131,28 @@ function renderSellCards(data){
       ? figThumb(o,TS,6)
       : '<span style="display:inline-block;width:'+TS+'px;height:'+TS+'px;border-radius:6px;background:var(--surface);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:34px;">🎁</span>';
     const MONO="font-family:'Space Mono',monospace;";
+    const fz=n=>Math.round(n*(_sellCols===2?1.4:1))+'px';   // 2열 = 글씨 1.4배
     return _hd+`<div style="display:flex;gap:11px;padding:10px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);cursor:pointer;align-items:center;min-width:0;"
         onclick="${s.fromOrder?`openAddModal(${s.fromOrder})`:''}">
       ${thumb}
       <div style="flex:1;min-width:0;">
-        <div style="font-size:15px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3;">${s.name||'-'}</div>
-        <div style="font-size:12px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3;margin-bottom:6px;">${s.maker||'-'}</div>
+        <div style="font-size:${fz(15)};font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3;">${s.name||'-'}</div>
+        <div style="font-size:${fz(12)};color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3;margin-bottom:6px;">${s.maker||'-'}</div>
 
-        <div style="display:grid;grid-template-columns:1fr 16px 1fr;align-items:baseline;column-gap:2px;row-gap:3px;${MONO}">
-          <span style="font-size:12px;color:var(--text);">${buyDate||'-'}</span>
-          <span style="font-size:11px;color:var(--text3);text-align:center;">→</span>
-          <span style="font-size:12px;color:var(--text);text-align:right;">${s.date||'-'}</span>
+        <div style="display:grid;grid-template-columns:1fr ${fz(16)} 1fr;align-items:baseline;column-gap:2px;row-gap:3px;${MONO}">
+          <span style="font-size:${fz(12)};color:var(--text);">${buyDate||'-'}</span>
+          <span style="font-size:${fz(11)};color:var(--text3);text-align:center;">→</span>
+          <span style="font-size:${fz(12)};color:var(--text);text-align:right;">${s.date||'-'}</span>
 
-          <span style="font-size:13px;color:var(--text);">￦${buyLive.toLocaleString('ko-KR')}</span>
-          <span style="font-size:11px;color:var(--text3);text-align:center;">→</span>
-          <span style="font-size:13px;font-weight:700;color:var(--text);text-align:right;">￦${(Number(s.sell)||0).toLocaleString('ko-KR')}</span>
+          <span style="font-size:${fz(13)};color:var(--text);">￦${buyLive.toLocaleString('ko-KR')}</span>
+          <span style="font-size:${fz(11)};color:var(--text3);text-align:center;">→</span>
+          <span style="font-size:${fz(13)};font-weight:700;color:var(--text);text-align:right;">￦${(Number(s.sell)||0).toLocaleString('ko-KR')}</span>
         </div>
-        ${sc?`<div style="${MONO}font-size:11px;color:var(--text3);text-align:right;margin-top:2px;" title="수수료 ${(Number(s.fee)||0).toLocaleString('ko-KR')} · 배송비 ${(Number(s.shipFee)||0).toLocaleString('ko-KR')} · 배송비 할인 ${(Number(s.shipDisc)||0).toLocaleString('ko-KR')}">수수료·배송 ${sc>0?'−':'+'}${Math.abs(sc).toLocaleString('ko-KR')}</div>`:''}
+        ${sc?`<div style="${MONO}font-size:${fz(11)};color:var(--text3);text-align:right;margin-top:2px;" title="수수료 ${(Number(s.fee)||0).toLocaleString('ko-KR')} · 배송비 ${(Number(s.shipFee)||0).toLocaleString('ko-KR')} · 배송비 할인 ${(Number(s.shipDisc)||0).toLocaleString('ko-KR')}">수수료·배송 ${sc>0?'−':'+'}${Math.abs(sc).toLocaleString('ko-KR')}</div>`:''}
 
         <div style="display:flex;align-items:baseline;gap:8px;margin-top:6px;padding-top:5px;border-top:1px solid var(--border);">
-          <span style="font-size:12px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;">${s.shop||'-'}</span>
-          <span style="${MONO}font-size:14px;font-weight:700;color:${pc};margin-left:auto;white-space:nowrap;flex-shrink:0;">${p>=0?'+':''}${p.toLocaleString('ko-KR')}</span>
+          <span style="font-size:${fz(12)};color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;">${s.shop||'-'}</span>
+          <span style="${MONO}font-size:${fz(14)};font-weight:700;color:${pc};margin-left:auto;white-space:nowrap;flex-shrink:0;">${p>=0?'+':''}${p.toLocaleString('ko-KR')}</span>
         </div>
       </div>
     </div>`;
