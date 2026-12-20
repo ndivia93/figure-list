@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta name="build" content="2026-12-21 01:55">
+<meta name="build" content="2026-12-21 02:08">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>피규어 구매 리스트 v125</title>
@@ -4512,9 +4512,24 @@ function pcUnlockMonth(cardId,month){
   const iss=payCards.find(i=>(i.cards||[]).some(c=>c.id===cardId));const card=pcCard(iss,cardId);if(!card)return;
   if(card.months&&card.months[month])card.months[month].locked=false;autoSave();renderPayCards();if(_bmw)bmwRender();
 }
-// 이 카드·월 결제(사용)금액 합계
+// 카드 결제(묶음·단일)마다 실제로 낸 수수료 {code:원} — 카드 결제에 체크한 수수료 + 그 결제칸에 연결된 수수료 + '수수료'로 표시한 기타비용. 같은 수수료는 한 번만
+function pcFeeByCode(){
+  const out={},seen=new Set(),skip={};const add=(code,key,v)=>{if(seen.has(key))return;seen.add(key);out[code]=(out[code]||0)+(Number(v)||0);};
+  const keys=[];   // [code, 상품, 결제칸]
+  const on=code=>{const bc=(bundleCoupons||{})[code];return !!(bc&&bc.card);};
+  orders.forEach(o=>{Object.entries(o.costGroups||{}).forEach(([ff,c])=>{if(on(String(c)))keys.push([String(c),o,ff]);});});
+  Object.entries(bundleCoupons||{}).forEach(([code,bc])=>{if(!bc||!bc.card)return;skip[code]=new Set(bc.card.skip||[]);
+    if(bc.solo){const o=orders.find(x=>x.id===bc.solo.id);if(o)keys.push([code,o,bc.solo.f]);}});
+  keys.forEach(([code,o])=>{const fi=new Set(bundleCoupons[code].card.feeInc||[]);if(fi.size)pcOrderFees(o).forEach(f=>{if(fi.has(f.id))add(code,o.id+'#'+f.id,f.amount);});});
+  keys.forEach(([code,o,ff])=>{if(skip[code].has(o.id+':'+ff))return;
+    pcOrderFees(o).forEach(f=>{if(f.field===ff)add(code,o.id+'#'+f.id,f.amount);});
+    if(pcIsFee(o,ff))add(code,o.id+':'+ff,(o.costs||{})[ff]);});
+  return out;
+}
+// 이 카드·월 결제(사용)금액 합계 — 수수료 포함, 카드 할인 적용 전
 function pcSpend(cardId,month,issId){
-  let s=0;Object.values(bundleCoupons||{}).forEach(bc=>{if(!pcBcLive(bc)||!bc.card||bc.card.month!==month)return;if(cardId?bc.card.card===cardId:bc.card.iss===issId)s+=Number(bc.card.base)||0;});return s;
+  const fees=pcFeeByCode();
+  let s=0;Object.entries(bundleCoupons||{}).forEach(([code,bc])=>{if(!pcBcLive(bc)||!bc.card||bc.card.month!==month)return;if(cardId?bc.card.card===cardId:bc.card.iss===issId)s+=(Number(bc.card.base)||0)+(fees[code]||0);});return s;
 }
 function pcNowMonth(){const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0');}
 function pcMonthToggleHtml(card,month,ctx){
@@ -4741,7 +4756,7 @@ function renderPayCards(){
   const actCards=allCards.filter(c=>pcMonthOn(c,_sm));   // 이 달 혜택이 켜진 카드만 결산에 포함
   const tot=actCards.reduce((a,c)=>{const k=pcCaps(c);a.d+=k.d;a.p+=k.p;a.dU+=k.dU.length;a.pU+=k.pU.length;a.uD+=pcUsedType(c.id,'discount',_sm);a.uP+=pcUsedType(c.id,'point',_sm);return a;},{d:0,p:0,dU:0,pU:0,uD:0,uP:0});
   const spAll=payCards.reduce((a,i)=>a+pcSpend(null,_sm,i.id),0);
-  sum.innerHTML=`<div class="pc-stat spend"><div class="l">${_sm.slice(0,4)}년 ${pcMonthLabel(_sm)} 카드 사용금액<button type="button" onclick="pcShiftMonth(-1)" title="이전 달">◀</button><button type="button" onclick="pcShiftMonth(1)" title="다음 달">▶</button></div><div class="v">${pcWon(spAll)}</div></div>
+  sum.innerHTML=`<div class="pc-stat spend"><div class="l">${_sm.slice(0,4)}년 ${pcMonthLabel(_sm)} 카드 사용금액 <small style="font-weight:400;color:var(--text2);">수수료 포함</small><button type="button" onclick="pcShiftMonth(-1)" title="이전 달">◀</button><button type="button" onclick="pcShiftMonth(1)" title="다음 달">▶</button></div><div class="v">${pcWon(spAll)}</div></div>
     <div class="pc-stat"><div class="l">카드사</div><div class="v sv-a">${payCards.length}</div></div>
     <div class="pc-stat"><div class="l">카드</div><div class="v">${allCards.length}</div></div>
     <div class="pc-stat"><div class="l" style="color:var(--yellow);">${pcMonthLabel(_sm)} 할인 <span style="font-weight:400;">사용 / 한도</span> <span style="font-weight:400;color:var(--text3);">· 적용 카드 ${actCards.length}</span></div><div class="v" style="color:var(--yellow);">${pcWon(tot.uD)} <small style="font-size:13px;color:var(--text2);">/ ${tot.d||!tot.dU?pcWon(tot.d):''}${tot.d&&tot.dU?' + ':''}${tot.dU?'상시혜택':''}</small></div></div>
@@ -5017,7 +5032,7 @@ function pcDelCard(issId,cardId){
 }
 // ── 패치노트 (최신순, 짧게) ──
 const PATCH_NOTES=[
-  ['26.12.21',['카드 탭: 맨 위에 해당 월 카드 사용금액 합계 추가 (◀ ▶ 로 달 이동)','카드 탭: 카드별·카드사별 사용금액 글씨를 키우고 다크/화이트 테마에 맞는 색으로']],
+  ['26.12.21',['카드 탭: 사용금액을 수수료 포함 금액으로 (카드 할인 적용 전)','카드 탭: 맨 위에 해당 월 카드 사용금액 합계 추가 (◀ ▶ 로 달 이동)','카드 탭: 카드별·카드사별 사용금액 글씨를 키우고 다크/화이트 테마에 맞는 색으로']],
   ['26.12.08',['모바일: 위시 목록 행에 이름이 안 보이던 문제 — 이름 / 종류·제조사 / 수정·가격 3줄로','모바일: 구매목록 검색창을 흐리게 하지 않고, 검색 모드·OR/AND 버튼은 지금 것만 보이게 접음 (누르면 펼침) — 입력칸이 넓어짐','모바일: 구매목록 아래 여백을 늘려 마지막 상품이 검색창·떠 있는 버튼에 가리지 않게, ＋추가·⚠ 버튼 조금 작게','모바일: 통계 월별 그래프가 화면 밖으로 잘리고 금액이 겹치던 문제 — 금액을 \'376만\'처럼 줄여 쓰고 12달이 한 화면에','모바일: ＋추가·⚠ 버튼을 흐리게 두지 않음 (터치는 마우스 가까이 효과가 없음), 통계 탭이 옆으로 4px 밀리던 문제','모바일: 삭제 ✕ 버튼 터치 영역 36px 이상, 카드 탭 안내문 \'왼쪽\' → \'위\'','설정 > 앱 설정에 경량화 ON / OFF 2개 추가 (기본 OFF, 장단점 설명 포함) — 스냅샷 줄이기(10개 → 3개) · 구매목록 나눠 그리기(100개씩, 아래로 내리면 자동으로 이어서)','저장 공간이 가득 차면 조용히 넘어가지 않고 알림 — 스냅샷이 넘치면 스냅샷을 비우고 데이터는 저장','카드 월 혜택: 그 달을 직접 켜거나 끄지 않았으면 직전 달 설정을 이어받음 — 지난달 적용이면 이번 달도 자동 적용 (카드 탭·마법사 스위치 옆에 \'지난달에 이어 자동\' 표시, 끄면 그 달만 꺼짐)','방출 탭 썸네일 2열: 글씨 1.4배','기간설정에 기본 기간 추가: 올해 / 작년 / 이번달 / 이번주(월~일) / 오늘 — 누르면 바로 적용','기간설정에 월 고르기 추가: 연도를 ◀ ▶ 로 넘기고 월을 누르면 그 달 1일~말일로 바로 적용','검색창 렉 줄임: 운송장·금액·날짜 모드에서 한글 등 검색 조건이 안 되는 글자를 치면 목록을 다시 그리지 않음 (전에는 칠 때마다 전체 목록을 다시 그림) · 한글 조합 중에는 자모마다 그리지 않고 잠깐 모았다가 한 번에','설정 > 앱 설정에 \x27방출 항목 흐리게\x27 ON / OFF 추가 — 끄면 구매목록·그룹 보기·통계 상세의 방출 상품도 다른 상품과 같은 밝기 (기본 ON)']],
   ['26.11.27',['묶음 마법사 수수료 분배: 외화가 같은 상품은 (결제금액 + 수수료) 총액이 같게 나눔 — 한화 총액이 홀수라 생긴 1원 차이를 수수료에서 메움 (전에는 1원 많은 쪽이 수수료도 1원 더 받아 2원 차이)','카드 혜택 적용 범위: 카드 탭 혜택 표에 \x27적용\x27 칸 추가 — 모두 / 국내 / 해외 (기본 모두)','카드·묶음 마법사 카드 단계에 결제 구분 국내 / 해외 선택 — 외화 금액이 있으면 해외로 자동 선택, 국내는 수수료 0 · 다른 구분 전용 혜택은 빠짐','위시 썸네일 보기: 열이 적을수록 썸네일 크게 (5열 기본 · 4열 1.5배 · 3열 2배)','방출 탭 썸네일 보기: 카드를 누르면 카드보기 대신 수정 창 · 2열이면 썸네일 2배','구매 유형 · 배송·방출 현황 막대를 설정에서 통계 탭 구매 히스토리 바로 위로 옮김','랭킹 탭 이름을 결산으로 바꾸고 항목 제목의 이모지 제거','통계 구매 히스토리 가로 스크롤바를 굵게']],
   ['26.11.25',['애니메이션 부담 줄이기: 브라우저 창이 비활성(게임 등 다른 프로그램 사용 중)이거나 숨겨지면 모든 애니메이션 자동 일시정지 — 다시 클릭하면 이어서','설정 > 앱 설정에 \'애니메이션\' 추가 — 기본 / 가벼움(회전·투명도만 움직여 그리기 부담↓) / 끄기(정지된 모양만)','국제 브랜드에 \'비자 1.0%\' 추가 — 같은 비자라도 카드마다 브랜드율이 다름 (KB 굿데이 올림 1.0% · 롯데·삼성 1.1%)','KB 굿데이 올림(비자) 청구 사례 23·24 1원 단위 일치 확인 (브랜드·서비스 수수료 모두 센트 반올림)']],
