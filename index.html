@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta name="build" content="2026-12-08 01:16">
+<meta name="build" content="2026-12-21 01:55">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>피규어 구매 리스트 v125</title>
@@ -14,7 +14,7 @@
 :root{
   --bg:#0f0f13;--surface:#1a1a22;--surface2:#22222e;--surface3:#2a2a38;
   --border:#2e2e3e;--border2:#3a3a50;--text:#e8e8f0;--text2:#8888a8;--text3:#4a4a68;
-  --accent:#7b6cff;--adim:rgba(123,108,255,.12);--aborder:rgba(123,108,255,.3);
+  --accent:#7b6cff;--adim:rgba(123,108,255,.12);--aborder:rgba(123,108,255,.3);--spend:#c3bbff;
   --green:#4ecb71;--gdim:rgba(78,203,113,.1);--gborder:rgba(78,203,113,.3);
   --orange:#ff8c42;--odim:rgba(255,140,66,.1);--oborder:rgba(255,140,66,.3);
   --red:#ff5c7a;--rdim:rgba(255,92,122,.1);--rborder:rgba(255,92,122,.3);
@@ -30,7 +30,7 @@ html[data-theme="light"]{
   /* 연회색 계열 — 휘도를 더 낮추고 색기를 뺀 중성 톤 */
   --bg:#dcdde0;--surface:#e7e8ea;--surface2:#d2d3d7;--surface3:#c4c6cb;
   --border:#b6b8bd;--border2:#9a9ca3;--text:#1f2126;--text2:#4a4d55;--text3:#71747c;
-  --accent:#6355c7;--adim:rgba(99,85,199,.10);--aborder:rgba(99,85,199,.30);
+  --accent:#6355c7;--adim:rgba(99,85,199,.10);--aborder:rgba(99,85,199,.30);--spend:#4335a3;
   --green:#3f8f5c;--gdim:rgba(63,143,92,.10);--gborder:rgba(63,143,92,.30);
   --orange:#bf7038;--odim:rgba(191,112,56,.10);--oborder:rgba(191,112,56,.30);
   --red:#c0526a;--rdim:rgba(192,82,106,.10);--rborder:rgba(192,82,106,.30);
@@ -978,7 +978,16 @@ body.wg-dragging{user-select:none;cursor:grabbing;}
 #ship-drop.over{background:#123033;border-style:solid;transform:translateY(-50%) scale(1.05);}
 @media (max-width:760px){ .ship-toggle{padding:0 8px;font-size:12px;} }
 /* ── 결제카드 탭 ── */
-#pc-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px;}
+#pc-summary{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,.6fr) minmax(0,.6fr) minmax(0,1.5fr) minmax(0,1.5fr);gap:8px;margin-bottom:14px;}
+.pc-stat.spend{border-color:var(--aborder);}
+.pc-stat.spend .l{display:flex;align-items:center;gap:6px;color:var(--text);}
+.pc-stat.spend .l button{font-family:inherit;font-size:11px;line-height:1;padding:4px 8px;border-radius:var(--rs);border:1px solid var(--border2);background:transparent;color:var(--text2);cursor:pointer;}
+.pc-stat.spend .l button:first-of-type{margin-left:auto;}
+.pc-stat.spend .v{color:var(--spend);font-size:22px;}
+.pc-sp{display:block;margin-top:2px;font-size:12px;font-weight:400;color:var(--text2);white-space:normal;}
+.pc-sp b{font-family:'Space Mono',monospace;font-size:16px;font-weight:700;color:var(--spend);white-space:nowrap;}
+.pc-plastic .use{display:inline-block;margin-top:5px;padding:2px 8px;border-radius:6px;background:rgba(0,0,0,.38);font-size:11px;font-weight:600;color:#fff;text-shadow:none;white-space:nowrap;}
+.pc-plastic .use b{font-family:'Space Mono',monospace;font-size:15px;font-weight:700;}
 .pc-stat{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:11px 14px;}
 .pc-stat .l{font-size:12px;color:var(--text2);font-weight:700;}
 .pc-stat .v{font-size:20px;font-weight:700;margin-top:4px;font-family:'Space Mono',monospace;}
@@ -1236,6 +1245,8 @@ body.am-linking #am-costs .cost-field{outline:1px dashed var(--accent);outline-o
 .pc-colors span.on{border-color:#fff;}
 @media (max-width:760px){
   #pc-summary{grid-template-columns:1fr 1fr;}
+  .pc-stat.spend{grid-column:1/-1;}
+  .pc-stat.spend .l button{padding:10px 14px;}
   .pc-layout{grid-template-columns:minmax(0,1fr);}
   .pc-main,.pc-detail{min-width:0;}
   .pc-side{position:static;}
@@ -1259,7 +1270,8 @@ body.am-linking #am-costs .cost-field{outline:1px dashed var(--accent);outline-o
 .pc-iss .n small{display:block;font-size:10px;font-weight:400;color:var(--text3);font-family:'Space Mono',monospace;}
 .pc-month{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;padding:8px 10px;border-radius:var(--rs);background:var(--surface);border:1px solid var(--border);}
 .pc-month b{font-size:14px;}
-.pc-month .sp{margin-left:auto;font-size:12px;color:var(--text2);font-family:'Space Mono',monospace;}
+.pc-month .sp{margin-left:auto;font-size:13px;color:var(--text2);}
+.pc-month .sp b{font-family:'Space Mono',monospace;font-size:18px;color:var(--spend);margin-left:4px;}
 .pc-mtog{display:inline-flex;align-items:center;gap:7px;font-size:13px;}
 .pc-mtog .lb{color:var(--text2);font-weight:700;}
 .pc-mtog .st{font-weight:700;color:var(--text3);}
@@ -4728,13 +4740,15 @@ function renderPayCards(){
   const _sm=_pcMonth||pcNowMonth();
   const actCards=allCards.filter(c=>pcMonthOn(c,_sm));   // 이 달 혜택이 켜진 카드만 결산에 포함
   const tot=actCards.reduce((a,c)=>{const k=pcCaps(c);a.d+=k.d;a.p+=k.p;a.dU+=k.dU.length;a.pU+=k.pU.length;a.uD+=pcUsedType(c.id,'discount',_sm);a.uP+=pcUsedType(c.id,'point',_sm);return a;},{d:0,p:0,dU:0,pU:0,uD:0,uP:0});
-  sum.innerHTML=`<div class="pc-stat"><div class="l">카드사</div><div class="v sv-a">${payCards.length}</div></div>
+  const spAll=payCards.reduce((a,i)=>a+pcSpend(null,_sm,i.id),0);
+  sum.innerHTML=`<div class="pc-stat spend"><div class="l">${_sm.slice(0,4)}년 ${pcMonthLabel(_sm)} 카드 사용금액<button type="button" onclick="pcShiftMonth(-1)" title="이전 달">◀</button><button type="button" onclick="pcShiftMonth(1)" title="다음 달">▶</button></div><div class="v">${pcWon(spAll)}</div></div>
+    <div class="pc-stat"><div class="l">카드사</div><div class="v sv-a">${payCards.length}</div></div>
     <div class="pc-stat"><div class="l">카드</div><div class="v">${allCards.length}</div></div>
     <div class="pc-stat"><div class="l" style="color:var(--yellow);">${pcMonthLabel(_sm)} 할인 <span style="font-weight:400;">사용 / 한도</span> <span style="font-weight:400;color:var(--text3);">· 적용 카드 ${actCards.length}</span></div><div class="v" style="color:var(--yellow);">${pcWon(tot.uD)} <small style="font-size:13px;color:var(--text2);">/ ${tot.d||!tot.dU?pcWon(tot.d):''}${tot.d&&tot.dU?' + ':''}${tot.dU?'상시혜택':''}</small></div></div>
     <div class="pc-stat"><div class="l" style="color:var(--cyan);">${pcMonthLabel(_sm)} 적립 <span style="font-weight:400;">사용 / 한도</span></div><div class="v" style="color:var(--cyan);">${tot.uP.toLocaleString('ko-KR')} P <small style="font-size:13px;color:var(--text2);">/ ${tot.p||!tot.pU?tot.p.toLocaleString('ko-KR')+' P':''}${tot.p&&tot.pU?' + ':''}${tot.pU?'상시혜택':''}</small></div></div>`;
   // 카드사 목록
   box.innerHTML=payCards.length?payCards.map(i=>`<button type="button" class="pc-iss ${i.id===_pcSel.iss?'on':''}" onclick="_pcSel.iss='${i.id}';_pcSel.card=null;pcSaveSel();renderPayCards()">
-      <span class="dot" style="background:${i.color||'#6c757d'};"></span><span class="n">${pcEsc(i.name)}<small>${(()=>{const sp=pcSpend(null,_pcMonth||pcNowMonth(),i.id);return sp?'이 달 '+pcWon(sp):'';})()}</small></span><span class="c">${(i.cards||[]).length}</span></button>`).join('')
+      <span class="dot" style="background:${i.color||'#6c757d'};"></span><span class="n">${pcEsc(i.name)}<span class="pc-sp">${(()=>{const sp=pcSpend(null,_sm,i.id);return pcMonthLabel(_sm)+' '+(sp?'<b>'+pcWon(sp)+'</b>':'사용 없음');})()}</span></span><span class="c">${(i.cards||[]).length}</span></button>`).join('')
     :'<div style="font-size:12px;color:var(--text3);padding:8px 4px;line-height:1.6;">카드사를 추가해주세요<br>(예: 신한, 현대, 삼성)</div>';
   // 본문
   const _rb=pcOrphanBannerHtml();
@@ -4744,7 +4758,7 @@ function renderPayCards(){
     <div class="act"><button type="button" class="btn" style="font-size:12px;padding:5px 12px;" onclick="pcEditIssuer('${iss.id}')">카드사 수정</button></div></div>`;
   h+=`<div class="pc-cards">${(iss.cards||[]).map(c=>{const k=pcCaps(c);return `<div class="pc-plastic ${c.id===_pcSel.card?'on':''}" style="background:${pcGrad(c.color||iss.color||'#2b2d42')};" onclick="_pcSel.card='${c.id}';pcSaveSel();renderPayCards()">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;"><span class="iss">${pcEsc(iss.name)}</span><span class="kind">${c.kind==='check'?'체크':'신용'}</span></div>
-      <div class="nm">${pcEsc(c.name)}${(()=>{const mm=_pcMonth||pcNowMonth();const sp=pcSpend(c.id,mm);return `<div style="font-size:11px;font-weight:600;opacity:.9;margin-top:2px;">${pcMonthLabel(mm)} ${sp?pcWon(sp):'사용 없음'}${pcMonthOn(c,mm)?' · 혜택 ON':''}</div>`;})()}</div>
+      <div class="nm">${pcEsc(c.name)}${(()=>{const mm=_pcMonth||pcNowMonth();const sp=pcSpend(c.id,mm);return `<div><span class="use">${pcMonthLabel(mm)} ${sp?'<b>'+pcWon(sp)+'</b>':'사용 없음'}${pcMonthOn(c,mm)?' · 혜택':''}</span></div>`;})()}</div>
       <div class="bot"><span class="chip"></span><span>${c.last4?'•••• '+pcEsc(c.last4):''}</span></div>
       <div style="display:none;position:absolute;left:15px;bottom:38px;font-size:10px;opacity:.9;font-family:'Space Mono',monospace;">${k.d?'할인 '+(k.d/10000).toFixed(k.d%10000?1:0)+'만':''}${k.d&&k.p?' · ':''}${k.p?'적립 '+(k.p/10000).toFixed(k.p%10000?1:0)+'만':''}</div>
     </div>`;}).join('')}
@@ -4774,7 +4788,7 @@ function renderPayCards(){
       <b>${_m.replace('-','년 ')}월</b>
       <button type="button" class="pc-mini-btn" style="border-color:var(--border2);background:transparent;color:var(--text2);" onclick="pcShiftMonth(1)">▶</button>
       ${pcMonthToggleHtml(card,_m)}
-      <span class="sp">이 달 사용 ${pcWon(pcSpend(card.id,_m))}</span>
+      <span class="sp">${pcMonthLabel(_m)} 사용금액 <b>${pcWon(pcSpend(card.id,_m))}</b></span>
     </div>
     ${pcBenSectionsHtml(card,_m)}
     ${(card.benefits||[]).some(b=>!b.feeMode)?`<div class="pc-feewarn">수수료 <b>포함/제외</b>를 정하지 않은 혜택이 ${(card.benefits||[]).filter(b=>!b.feeMode).length}개 있어요 — 아래 표의 '수수료' 칸에서 꼭 골라주세요 (정하기 전엔 '제외'로 계산)</div>`:''}
@@ -5003,6 +5017,7 @@ function pcDelCard(issId,cardId){
 }
 // ── 패치노트 (최신순, 짧게) ──
 const PATCH_NOTES=[
+  ['26.12.21',['카드 탭: 맨 위에 해당 월 카드 사용금액 합계 추가 (◀ ▶ 로 달 이동)','카드 탭: 카드별·카드사별 사용금액 글씨를 키우고 다크/화이트 테마에 맞는 색으로']],
   ['26.12.08',['모바일: 위시 목록 행에 이름이 안 보이던 문제 — 이름 / 종류·제조사 / 수정·가격 3줄로','모바일: 구매목록 검색창을 흐리게 하지 않고, 검색 모드·OR/AND 버튼은 지금 것만 보이게 접음 (누르면 펼침) — 입력칸이 넓어짐','모바일: 구매목록 아래 여백을 늘려 마지막 상품이 검색창·떠 있는 버튼에 가리지 않게, ＋추가·⚠ 버튼 조금 작게','모바일: 통계 월별 그래프가 화면 밖으로 잘리고 금액이 겹치던 문제 — 금액을 \'376만\'처럼 줄여 쓰고 12달이 한 화면에','모바일: ＋추가·⚠ 버튼을 흐리게 두지 않음 (터치는 마우스 가까이 효과가 없음), 통계 탭이 옆으로 4px 밀리던 문제','모바일: 삭제 ✕ 버튼 터치 영역 36px 이상, 카드 탭 안내문 \'왼쪽\' → \'위\'','설정 > 앱 설정에 경량화 ON / OFF 2개 추가 (기본 OFF, 장단점 설명 포함) — 스냅샷 줄이기(10개 → 3개) · 구매목록 나눠 그리기(100개씩, 아래로 내리면 자동으로 이어서)','저장 공간이 가득 차면 조용히 넘어가지 않고 알림 — 스냅샷이 넘치면 스냅샷을 비우고 데이터는 저장','카드 월 혜택: 그 달을 직접 켜거나 끄지 않았으면 직전 달 설정을 이어받음 — 지난달 적용이면 이번 달도 자동 적용 (카드 탭·마법사 스위치 옆에 \'지난달에 이어 자동\' 표시, 끄면 그 달만 꺼짐)','방출 탭 썸네일 2열: 글씨 1.4배','기간설정에 기본 기간 추가: 올해 / 작년 / 이번달 / 이번주(월~일) / 오늘 — 누르면 바로 적용','기간설정에 월 고르기 추가: 연도를 ◀ ▶ 로 넘기고 월을 누르면 그 달 1일~말일로 바로 적용','검색창 렉 줄임: 운송장·금액·날짜 모드에서 한글 등 검색 조건이 안 되는 글자를 치면 목록을 다시 그리지 않음 (전에는 칠 때마다 전체 목록을 다시 그림) · 한글 조합 중에는 자모마다 그리지 않고 잠깐 모았다가 한 번에','설정 > 앱 설정에 \x27방출 항목 흐리게\x27 ON / OFF 추가 — 끄면 구매목록·그룹 보기·통계 상세의 방출 상품도 다른 상품과 같은 밝기 (기본 ON)']],
   ['26.11.27',['묶음 마법사 수수료 분배: 외화가 같은 상품은 (결제금액 + 수수료) 총액이 같게 나눔 — 한화 총액이 홀수라 생긴 1원 차이를 수수료에서 메움 (전에는 1원 많은 쪽이 수수료도 1원 더 받아 2원 차이)','카드 혜택 적용 범위: 카드 탭 혜택 표에 \x27적용\x27 칸 추가 — 모두 / 국내 / 해외 (기본 모두)','카드·묶음 마법사 카드 단계에 결제 구분 국내 / 해외 선택 — 외화 금액이 있으면 해외로 자동 선택, 국내는 수수료 0 · 다른 구분 전용 혜택은 빠짐','위시 썸네일 보기: 열이 적을수록 썸네일 크게 (5열 기본 · 4열 1.5배 · 3열 2배)','방출 탭 썸네일 보기: 카드를 누르면 카드보기 대신 수정 창 · 2열이면 썸네일 2배','구매 유형 · 배송·방출 현황 막대를 설정에서 통계 탭 구매 히스토리 바로 위로 옮김','랭킹 탭 이름을 결산으로 바꾸고 항목 제목의 이모지 제거','통계 구매 히스토리 가로 스크롤바를 굵게']],
   ['26.11.25',['애니메이션 부담 줄이기: 브라우저 창이 비활성(게임 등 다른 프로그램 사용 중)이거나 숨겨지면 모든 애니메이션 자동 일시정지 — 다시 클릭하면 이어서','설정 > 앱 설정에 \'애니메이션\' 추가 — 기본 / 가벼움(회전·투명도만 움직여 그리기 부담↓) / 끄기(정지된 모양만)','국제 브랜드에 \'비자 1.0%\' 추가 — 같은 비자라도 카드마다 브랜드율이 다름 (KB 굿데이 올림 1.0% · 롯데·삼성 1.1%)','KB 굿데이 올림(비자) 청구 사례 23·24 1원 단위 일치 확인 (브랜드·서비스 수수료 모두 센트 반올림)']],
