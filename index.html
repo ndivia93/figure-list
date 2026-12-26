@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta name="build" content="2026-12-27 03:08">
+<meta name="build" content="2026-12-27 03:18">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>피규어 구매 리스트 v125</title>
@@ -684,9 +684,10 @@ option[value="전액구매"]{color:#7b6cff;}
 .ord-more-btn:hover{border-color:var(--accent);color:var(--accent);}
 .ord-more-btn.m{width:100%;margin-top:4px;}
 /* 로딩 이미지 (설정에서 등록) */
-#load-splash{position:fixed;inset:0;z-index:100000;background:var(--bg);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:opacity .3s;}
-#load-splash.bye{opacity:0;pointer-events:none;}
-#load-splash .li-media{max-width:min(420px,76vw);max-height:62vh;border-radius:var(--r);}
+#load-splash{position:fixed;inset:0;z-index:100000;background:color-mix(in srgb,var(--bg) var(--li-cover,0%),transparent);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:opacity .3s;}
+#load-splash.bye{opacity:0;}
+#load-splash.thru{pointer-events:none;}
+#load-splash .li-media{filter:drop-shadow(0 4px 14px rgba(0,0,0,.45));max-width:min(420px,76vw);max-height:62vh;border-radius:var(--r);}
 #load-busy{position:fixed;top:76px;left:50%;transform:translateX(-50%);z-index:9400;display:none;align-items:center;gap:10px;max-width:90vw;box-sizing:border-box;padding:8px 14px 8px 8px;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--r);box-shadow:0 6px 24px rgba(0,0,0,.4);font-size:13px;font-weight:600;color:var(--text);pointer-events:none;}
 #load-busy.show{display:flex;}
 #load-busy .li-media{max-width:96px;max-height:72px;border-radius:var(--rs);}
@@ -1316,9 +1317,10 @@ body.am-linking #am-costs .cost-field{outline:1px dashed var(--accent);outline-o
 </head>
 <body>
 <script>
-// ── 로딩 이미지: 설정에서 등록한 gif·영상을 이 브라우저(IndexedDB)에 두고, 앱을 여는 동안·드라이브 작업 중에 보여줌 ──
+// ── 로딩 이미지: 설정에서 등록한 gif·영상을 이 브라우저(IndexedDB)에 두고, 앱을 여는 동안·사진 업로드 중에 보여줌 ──
 var LoadImg=(function(){
   var cur=null;   // cur = 지금 쓰는 파일(Blob, 캐릭터를 아직 못 받아뒀으면 주소)
+  function alpha(){var v=ls('loadImgAlpha');v=v===null||v===''?100:Number(v);return v>=0&&v<=100?v:100;}   // 배경 투명도(%) — 100 = 뒤 화면이 그대로 보임
   function chr(){return ls('loadImgChar')||'';}   // 고른 캐릭터 id ('' = 내 파일)
   function key(){return chr()?'__loadchar':'__loadimg';}
   function url(id){return 'loading/'+id+'.webp';}
@@ -1344,13 +1346,15 @@ var LoadImg=(function(){
   function clear(box){if(!box)return;box.querySelectorAll('.li-media').forEach(function(m){if(m.src){if(m.pause)m.pause();URL.revokeObjectURL(m.src);}m.remove();});}
   // 전체 화면 표시. ready: 끝내도 되는 때를 알려주는 Promise · 누르면 바로 닫힘 · 최대 8초
   function splash(ready){
-    var ov=document.createElement('div'),shown=0,gone=false;ov.id='load-splash';ov.title='누르면 닫혀요';document.body.appendChild(ov);
-    function bye(){if(gone)return;gone=true;ov.classList.add('bye');setTimeout(function(){clear(ov);ov.remove();},320);}
-    ov.onclick=bye;setTimeout(bye,8000);
+    var ov=document.createElement('div'),shown=0,gone=false;ov.id='load-splash';ov.title='누르면 닫혀요';ov.style.setProperty('--li-cover',(100-alpha())+'%');
+    if(alpha()>=50)ov.classList.add('thru');   // 뒤가 보이면 누른 것이 뒤 화면에 그대로 전달됨
+    document.body.appendChild(ov);
+    function bye(){if(gone)return;gone=true;document.removeEventListener('pointerdown',bye,true);ov.classList.add('bye');setTimeout(function(){clear(ov);ov.remove();},320);}
+    document.addEventListener('pointerdown',bye,true);setTimeout(bye,8000);
     var media=get().then(function(b){if(!b)throw 0;return make(b);}).then(function(el){if(gone)return;ov.appendChild(el);shown=Date.now();}).catch(function(){shown=-1;});
     ready.then(function(){return Promise.race([media,new Promise(function(r){setTimeout(r,800);})]);}).then(function(){setTimeout(bye,shown>0?Math.max(0,min()-(Date.now()-shown)):0);});
   }
-  // 드라이브 작업 중 작은 표시 — 0.25초 안에 끝나면 안 띄움
+  // 사진 업로드 중 작은 표시 (드라이브 동기화는 상단 구름 상태로 충분해서 안 띄움) — 0.25초 안에 끝나면 안 띄움
   var jobs=[],tm=null;
   function draw(){var bx=document.getElementById('load-busy');if(!jobs.length){clearTimeout(tm);tm=null;if(bx){bx.classList.remove('show');clear(bx);}return;}
     if(bx&&bx.classList.contains('show')){bx.querySelector('span').textContent=jobs[jobs.length-1].t;return;}
@@ -1361,7 +1365,7 @@ var LoadImg=(function(){
   function busy(t){if(!on())return null;var j={t:t};jobs.push(j);draw();return j;}
   function done(j){var i=jobs.indexOf(j);if(i>=0){jobs.splice(i,1);draw();}}
   if(on())splash(new Promise(function(r){window.addEventListener('load',function(){setTimeout(r,0);});}));   // 목록을 다 그린 뒤 닫음
-  return {chr:chr,url:url,has:has,on:on,min:min,get:get,put:put,del:del,make:make,clear:clear,splash:splash,busy:busy,done:done};
+  return {alpha:alpha,chr:chr,url:url,has:has,on:on,min:min,get:get,put:put,del:del,make:make,clear:clear,splash:splash,busy:busy,done:done};
 })();
 </script>
 <div id="header-space"></div>
@@ -1918,9 +1922,9 @@ var LoadImg=(function(){
       </div>
       <div class="lite-row">
         <span class="lt">로딩 이미지</span>
-        <div class="ld">앱을 여는 동안 전체 화면으로, 드라이브 동기화·사진 업로드 중에는 작게 표시 (누르면 바로 닫힘)<br>캐릭터를 고르거나 내 파일을 등록 (gif · webp · png · jpg · mp4 · webm, 20MB 까지) · 기기마다 따로 설정<span id="li-now"></span>
+        <div class="ld">앱을 여는 동안 화면 가운데에, 사진 업로드 중에는 작게 표시 (누르면 바로 닫힘)<br>캐릭터를 고르거나 내 파일을 등록 (gif · webp · png · jpg · mp4 · webm, 20MB 까지) · 기기마다 따로 설정<span id="li-now"></span>
           <div id="li-prev"></div>
-          <div class="li-btns"><button type="button" class="btn" id="li-chbtn" onclick="liCharTog()">캐릭터 선택 ▼</button><button type="button" class="btn" onclick="document.getElementById('li-file').click()">내 파일 등록</button><button type="button" class="btn" id="li-own" style="display:none;" onclick="liUseOwn()">내 파일 사용</button><span id="li-more" style="display:none;gap:6px;flex-wrap:wrap;align-items:center;"><button type="button" class="btn" onclick="liPreview()">미리보기</button><button type="button" class="btn" id="li-del" style="color:var(--red);border-color:var(--rborder);" onclick="liDelete()">내 파일 삭제</button><span style="margin-left:6px;">최소 표시 시간</span><span class="lstyle-tog"><button type="button" data-limin="700" onclick="liSetMin(700)">짧게</button><button type="button" data-limin="1500" onclick="liSetMin(1500)">1.5초</button><button type="button" data-limin="3000" onclick="liSetMin(3000)">3초</button></span></span></div>
+          <div class="li-btns"><button type="button" class="btn" id="li-chbtn" onclick="liCharTog()">캐릭터 선택 ▼</button><button type="button" class="btn" onclick="document.getElementById('li-file').click()">내 파일 등록</button><button type="button" class="btn" id="li-own" style="display:none;" onclick="liUseOwn()">내 파일 사용</button><span id="li-more" style="display:none;gap:6px;flex-wrap:wrap;align-items:center;"><button type="button" class="btn" onclick="liPreview()">미리보기</button><button type="button" class="btn" id="li-del" style="color:var(--red);border-color:var(--rborder);" onclick="liDelete()">내 파일 삭제</button><span style="margin-left:6px;">최소 표시 시간</span><span class="lstyle-tog"><button type="button" data-limin="700" onclick="liSetMin(700)">짧게</button><button type="button" data-limin="1500" onclick="liSetMin(1500)">1.5초</button><button type="button" data-limin="3000" onclick="liSetMin(3000)">3초</button></span><label style="display:inline-flex;align-items:center;gap:6px;margin-left:6px;">배경 투명도<input type="range" id="li-alpha" min="0" max="100" step="5" style="width:120px;" oninput="liSetAlpha(this.value)" onchange="liPreview()"><span id="li-alpha-v" style="min-width:36px;"></span></label></span></div>
           <div class="li-chars" id="li-chars"></div>
           <input type="file" id="li-file" accept="image/gif,image/webp,image/png,image/jpeg,video/mp4,video/webm,video/quicktime" style="display:none;" onchange="liPick(this)"></div>
         <div class="lstyle-tog"><button type="button" data-li="1" onclick="liSetOn(true)">ON</button><button type="button" data-li="0" onclick="liSetOn(false)">OFF</button></div>
@@ -2663,7 +2667,7 @@ async function applyLoadImgUI(){
   const more=document.getElementById('li-more'),pv=document.getElementById('li-prev');if(!more||!pv)return;
   const ch=LoadImg.chr();let own=false;try{own=localStorage.getItem('loadImg')==='1';}catch(e){}
   document.getElementById('li-now').textContent=has?' · 지금: '+(ch?liCharName(ch):'내 파일'):'';
-  document.getElementById('li-own').style.display=own&&ch?'':'none';document.getElementById('li-del').style.display=own&&!ch?'':'none';liCharMark();
+  document.getElementById('li-own').style.display=own&&ch?'':'none';document.getElementById('li-del').style.display=own&&!ch?'':'none';liCharMark();liAlphaUI();
   more.style.display=has?'inline-flex':'none';LoadImg.clear(pv);pv.style.display='none';if(!has)return;
   try{const b=await LoadImg.get();if(!b)return;const el=await LoadImg.make(b);if(n!==_liDraw)return;pv.appendChild(el);pv.style.display='block';}catch(e){}
 }
@@ -2677,6 +2681,8 @@ async function liPick(inp){
 }
 function liPreview(){LoadImg.splash(Promise.resolve());}
 function liDelete(){openNoticeModal('로딩 이미지 삭제','등록한 로딩 이미지를 삭제할까요?',[{label:'취소'},{label:'삭제',primary:true,onClick:async()=>{try{await LoadImg.del();}catch(e){}try{localStorage.removeItem('loadImg');}catch(e){}applyLoadImgUI();showToast('로딩 이미지를 삭제했어요','success');}}]);}
+function liSetAlpha(v){try{localStorage.setItem('loadImgAlpha',v);}catch(e){}liAlphaUI();}
+function liAlphaUI(){const a=LoadImg.alpha();document.getElementById('li-alpha').value=a;document.getElementById('li-alpha-v').textContent=a+'%';}
 function liSetMin(v){try{localStorage.setItem('loadImgMin',v);}catch(e){}applyLoadImgUI();}
 function liSetOn(on){if(on&&!LoadImg.has()){liCharTog(true);showToast('캐릭터를 고르거나 내 파일을 등록해주세요');return;}
   try{localStorage.setItem('loadImgOn',on?'1':'0');}catch(e){}applyLoadImgUI();if(LoadImg.has())showToast(on?'로딩 이미지를 보여줘요':'로딩 이미지를 보여주지 않아요','success');}
@@ -5168,7 +5174,7 @@ function pcDelCard(issId,cardId){
 }
 // ── 패치노트 (최신순, 짧게) ──
 const PATCH_NOTES=[
-  ['26.12.27',['설정에 로딩 이미지 추가: gif·영상을 등록하면 앱을 여는 동안 전체 화면으로, 드라이브 동기화·사진 업로드 중에는 작게 표시 (ON/OFF, 최소 표시 시간, 미리보기, 삭제 · 기기마다 따로 등록)','로딩 이미지에서 캐릭터 40종을 이름으로 골라 쓸 수 있음 (소속별 목록, 내 파일과 바꿔 쓰기 가능)']],
+  ['26.12.27',['설정에 로딩 이미지 추가: gif·영상을 등록하면 앱을 여는 동안 전체 화면으로, 드라이브 동기화·사진 업로드 중에는 작게 표시 (ON/OFF, 최소 표시 시간, 미리보기, 삭제 · 기기마다 따로 등록)','로딩 이미지에서 캐릭터 40종을 이름으로 골라 쓸 수 있음 (소속별 목록, 내 파일과 바꿔 쓰기 가능)','로딩 화면이 뒤를 가리지 않고 투명하게 표시 (설정에서 배경 투명도 0~100% 조절) · 드라이브 동기화 중에는 로딩 이미지를 띄우지 않음 (상단 구름 표시와 중복)']],
   ['26.12.21',['카드 탭: 사용금액을 수수료 포함 금액으로 (카드 할인 적용 전)','카드 탭: 맨 위에 해당 월 카드 사용금액 합계 추가 (◀ ▶ 로 달 이동)','카드 탭: 카드별·카드사별 사용금액 글씨를 키우고 다크/화이트 테마에 맞는 색으로']],
   ['26.12.08',['모바일: 위시 목록 행에 이름이 안 보이던 문제 — 이름 / 종류·제조사 / 수정·가격 3줄로','모바일: 구매목록 검색창을 흐리게 하지 않고, 검색 모드·OR/AND 버튼은 지금 것만 보이게 접음 (누르면 펼침) — 입력칸이 넓어짐','모바일: 구매목록 아래 여백을 늘려 마지막 상품이 검색창·떠 있는 버튼에 가리지 않게, ＋추가·⚠ 버튼 조금 작게','모바일: 통계 월별 그래프가 화면 밖으로 잘리고 금액이 겹치던 문제 — 금액을 \'376만\'처럼 줄여 쓰고 12달이 한 화면에','모바일: ＋추가·⚠ 버튼을 흐리게 두지 않음 (터치는 마우스 가까이 효과가 없음), 통계 탭이 옆으로 4px 밀리던 문제','모바일: 삭제 ✕ 버튼 터치 영역 36px 이상, 카드 탭 안내문 \'왼쪽\' → \'위\'','설정 > 앱 설정에 경량화 ON / OFF 2개 추가 (기본 OFF, 장단점 설명 포함) — 스냅샷 줄이기(10개 → 3개) · 구매목록 나눠 그리기(100개씩, 아래로 내리면 자동으로 이어서)','저장 공간이 가득 차면 조용히 넘어가지 않고 알림 — 스냅샷이 넘치면 스냅샷을 비우고 데이터는 저장','카드 월 혜택: 그 달을 직접 켜거나 끄지 않았으면 직전 달 설정을 이어받음 — 지난달 적용이면 이번 달도 자동 적용 (카드 탭·마법사 스위치 옆에 \'지난달에 이어 자동\' 표시, 끄면 그 달만 꺼짐)','방출 탭 썸네일 2열: 글씨 1.4배','기간설정에 기본 기간 추가: 올해 / 작년 / 이번달 / 이번주(월~일) / 오늘 — 누르면 바로 적용','기간설정에 월 고르기 추가: 연도를 ◀ ▶ 로 넘기고 월을 누르면 그 달 1일~말일로 바로 적용','검색창 렉 줄임: 운송장·금액·날짜 모드에서 한글 등 검색 조건이 안 되는 글자를 치면 목록을 다시 그리지 않음 (전에는 칠 때마다 전체 목록을 다시 그림) · 한글 조합 중에는 자모마다 그리지 않고 잠깐 모았다가 한 번에','설정 > 앱 설정에 \x27방출 항목 흐리게\x27 ON / OFF 추가 — 끄면 구매목록·그룹 보기·통계 상세의 방출 상품도 다른 상품과 같은 밝기 (기본 ON)']],
   ['26.11.27',['묶음 마법사 수수료 분배: 외화가 같은 상품은 (결제금액 + 수수료) 총액이 같게 나눔 — 한화 총액이 홀수라 생긴 1원 차이를 수수료에서 메움 (전에는 1원 많은 쪽이 수수료도 1원 더 받아 2원 차이)','카드 혜택 적용 범위: 카드 탭 혜택 표에 \x27적용\x27 칸 추가 — 모두 / 국내 / 해외 (기본 모두)','카드·묶음 마법사 카드 단계에 결제 구분 국내 / 해외 선택 — 외화 금액이 있으면 해외로 자동 선택, 국내는 수수료 0 · 다른 구분 전용 혜택은 빠짐','위시 썸네일 보기: 열이 적을수록 썸네일 크게 (5열 기본 · 4열 1.5배 · 3열 2배)','방출 탭 썸네일 보기: 카드를 누르면 카드보기 대신 수정 창 · 2열이면 썸네일 2배','구매 유형 · 배송·방출 현황 막대를 설정에서 통계 탭 구매 히스토리 바로 위로 옮김','랭킹 탭 이름을 결산으로 바꾸고 항목 제목의 이모지 제거','통계 구매 히스토리 가로 스크롤바를 굵게']],
@@ -9158,7 +9164,6 @@ function gdApplyData(d){
   if(typeof gdSetDirty==='function')gdSetDirty(false); // 드라이브 데이터로 맞춰졌으므로 미동기화 없음
 }
 async function gdLoadFromDrive(){
-  const _bz=LoadImg.busy('드라이브에서 불러오는 중');
   try{
     const acct=gdEmail||'';
     const localOwner=localStorage.getItem(GD_OWNER_KEY);
@@ -9193,7 +9198,7 @@ async function gdLoadFromDrive(){
     // 토큰 만료/무효 → 팝업 없이 '끊김' 상태로
     if(/40[13]/.test(''+(e.message||e))){gdMarkDisconnected();return;}
     gdSetStatus('동기화 오류: '+(e.message||e),'var(--red)');
-  }finally{LoadImg.done(_bz);}
+  }
   // 연결되면 드라이브 사진을 바로 다시 불러옴(로컬이 최신이어서 드라이브 데이터를 적용하지 않은 경우 포함)
   if(gdToken&&typeof resolveDriveImages==='function')resolveDriveImages();
 }
@@ -9235,7 +9240,6 @@ async function gdFlush(silent){
   if(!gdToken)return;
   clearTimeout(gdFlushTimer);
   const seqAtStart=gdSaveSeq;
-  const _bz=!silent&&gdFlush._announce?LoadImg.busy('드라이브에 저장하는 중'):null;   // 직접 누른 저장만 (자동 저장 때는 안 띄움)
   try{
     if(!silent)gdSetStatus('동기화 중…','var(--yellow)');
     const obj=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null')||{orders:stripBlob(orders),wishes:stripBlob(wishes),wishGroups,cardGroups,payCards,sells,makers,stores,nextStoreId,bundleCoupons,exchangeRates,savedAt:new Date().toISOString()};
@@ -9250,7 +9254,7 @@ async function gdFlush(silent){
     // 토큰 만료(401/403) → 팝업 없이 '끊김' 상태로. 변경분은 로컬에 저장돼 있고 다시 연결 시 올라감
     if(/40[13]/.test(''+(e.message||e))){gdMarkDisconnected();return;}
     gdSetStatus('동기화 실패: '+(e.message||e),'var(--red)');
-  }finally{LoadImg.done(_bz);}
+  }
 }
 // ── 사진 업로드/표시 (드라이브 저장 · URL 방식과 병행) ──────────────
 // imageUrl은 표시용(런타임). 업로드 사진은 imgFileId/imgThumbId를 저장하고,
