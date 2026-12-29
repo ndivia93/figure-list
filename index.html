@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta name="build" content="2026-12-27 03:18">
+<meta name="build" content="2026-12-29 14:57">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>피규어 구매 리스트 v125</title>
@@ -214,6 +214,7 @@ body.list-wide #tbody-order .wrow .w-sel{width:auto !important;min-width:0;}
 .w-brk>div{display:flex;justify-content:space-between;gap:10px;}
 .w-brk span{color:var(--text3);}
 .w-brk b{color:var(--text);font-weight:600;}
+.w-brk b.est-v{color:var(--text2);font-weight:400;}
 .w-brk .fee b{color:var(--red);}
 .w-brk .w-more{justify-content:center;cursor:pointer;color:var(--text3);font-size:13px;border-radius:4px;user-select:none;}
 .w-brk .w-more:hover{background:var(--bg3);color:var(--text);}
@@ -693,6 +694,10 @@ option[value="전액구매"]{color:#7b6cff;}
 #load-busy .li-media{max-width:96px;max-height:72px;border-radius:var(--rs);}
 #li-prev{display:none;margin-top:8px;}
 #li-prev .li-media{max-width:160px;max-height:120px;border-radius:var(--rs);display:block;}
+.est-tag{font-size:11px;font-weight:400;color:var(--text2);font-family:inherit;white-space:nowrap;}
+.est-v{color:var(--text2);font-weight:400;}
+#am-costs input.am-est::placeholder{color:var(--text2);opacity:1;font-size:11px;letter-spacing:-.5px;}
+#am-costs input.am-est-l::placeholder{font-size:10.5px;letter-spacing:-.4px;}
 .li-chars{display:none;margin-top:8px;max-height:340px;overflow-y:auto;padding:2px 10px 10px;border:1px solid var(--border);border-radius:var(--rs);background:var(--surface);}
 .li-chars.open{display:block;}
 .li-chars .gt{font-size:11px;color:var(--text3);margin:10px 0 5px;}
@@ -2567,7 +2572,7 @@ function amTotalHtml(o){
     const disc=((bs&&curSym(bs.currency)===sym)?bs.disc:0)+singleCouponForeignDisc(o,sym);
     fx=`<span style="color:var(--text3);margin:0 8px;">/</span><span style="color:${curColor(f.currency)||'var(--yellow)'};">${sym} ${fmtForeign(f.amount-disc)}</span>`;
   }
-  return `<span style="font-size:11px;color:var(--text3);margin-right:8px;">총금액</span><span class="mono" style="font-size:15px;font-weight:700;"><span style="color:var(--text);">￦ ${tc?tc.toLocaleString('ko-KR'):'-'}</span>${fx}</span>`;
+  return `<span style="font-size:11px;color:var(--text3);margin-right:8px;">총금액</span><span class="mono" style="font-size:15px;font-weight:700;"><span style="color:var(--text);">${krwEstTxt(o,tc).replace('₩','￦ ')}</span>${fx}</span>`;
 }
 // 단일쿠폰 중 음수(=실제 할인)를 외화 기준으로 합산 — 같은 외화 쿠폰만 (원화 쿠폰은 원화 쪽에만 반영)
 function singleCouponForeignDisc(o,fsym){
@@ -2580,9 +2585,12 @@ function singleCouponForeignDisc(o,fsym){
 // ── 구매목록 Wide 보기: 행 높이 2배 + 늘어난 칸에 보조 정보 (Classic 에선 숨김) ──
 function wideDateHtml(o){const L=[];if(o.date)L.push(['발매',o.date]);if(o.deliveredDate)L.push(['도착',o.deliveredDate]);if(o.releasedDate)L.push(['방출',o.releasedDate]);
   return L.length?`<div class="w-only w-dates">${L.map(([k,v])=>`<div><span>${k}</span> ${v}</div>`).join('')}</div>`:'';}
+function payEntriesShow(o){const es=payEntriesOf(o),i=es.findIndex(e=>e.field==='fee');
+  const hs=holdFieldsOf(o).map(h=>({field:h.f,label:BM_FIELDS[h.f]||h.f,amt:h.est,date:h.d,est:true}));
+  if(hs.length)es.splice(i<0?es.length:i,0,...hs);return es;}
 function widePayHtml(o){const short={pre:'선행',official:'정식',balance:'잔금',fullPayment:'전액',used:'중고',shipping:'배송',fee:'수수료'};
-  const es=(typeof payEntriesOf==='function'?payEntriesOf(o):[]);if(!es.length)return '';
-  return `<div class="w-only w-pay">${es.slice(0,4).map(e=>`<div><span>${short[e.field]||e.label}</span>${e.amt.toLocaleString('ko-KR')}</div>`).join('')}${es.length>4?`<div><span>외 ${es.length-4}건</span></div>`:''}</div>`;}
+  const es=payEntriesShow(o);if(!es.length)return '';
+  return `<div class="w-only w-pay">${es.slice(0,4).map(e=>`<div><span>${short[e.field]||e.label}</span>${e.amt.toLocaleString('ko-KR')}${e.est?' '+EST_TAG:''}</div>`).join('')}${es.length>4?`<div><span>외 ${es.length-4}건</span></div>`:''}</div>`;}
 let _listStyle=(()=>{try{return localStorage.getItem('listStyle')==='wide'?'wide':'classic';}catch(e){return 'classic';}})();
 // Wide 머리줄: 기존 정렬·필터 버튼(같은 id)을 그대로 옮겨 담아 씀 → Classic 으로 돌아가면 제자리로
 const WIDE_HEAD=[['sel',[0],''],['img',[1],''],['date',[2,11],'x'],['name',[4,3],'x'],['attr',[8,9,7],'x'],['money',[5],'x'],['cpn',[10],''],['act',[12],'']];
@@ -2702,7 +2710,7 @@ function wideRowHtml(o,v){
   const sel=(opt,col,on)=>`<select class="w-sel" style="color:${col};" onchange="${on}">${opt}</select>`;
   const L=[];if(o.releasedDate)L.push(['방출',o.releasedDate]);
   const SH={pre:'선행예약',official:'정식예약',balance:'잔금',fullPayment:'전액결제',used:'중고거래',shipping:'배송비'};
-  let fi=0;const es=payEntriesOf(o).map(e=>({...e,lb:e.field==='fee'?'수수료'+(++fi):(SH[e.field]||(e.field.startsWith('extra')?'기타'+(e.field==='extra'?1:e.field.slice(5)):e.label))}));
+  let fi=0;const es=payEntriesShow(o).map(e=>({...e,lb:e.field==='fee'?'수수료'+(++fi):(SH[e.field]||(e.field.startsWith('extra')?'기타'+(e.field==='extra'?1:e.field.slice(5)):e.label))}));
   return `<tr class="main-row wrow${o.released?' released':''}" data-oid="${o.id}">
     <td class="w-selc" style="padding:4px 0;text-align:center;vertical-align:middle;" onclick="event.stopPropagation()">
       <div style="display:flex;flex-direction:column;align-items:center;gap:2px;"><span class="drag-grip" data-oid="${o.id}" title="드래그하여 순서 변경">⠿</span>
@@ -2726,7 +2734,7 @@ function wideRowHtml(o,v){
       <div class="w-attr"><b class="w-scale" style="color:${o.scale?'var(--text)':'var(--text3)'};" onclick="scPick(event,'${o.scale||'(없음)'}',v=>{const ord=orders.find(i=>i.id===${o.id});if(ord){ord.scale=v==='(없음)'?'':v;autoSave();renderOrder();}})">${o.scale?scaleLabel(o.scale):'(없음)'}</b></div>
       <div class="w-attr">${sel(v.PT_OPT,v.ptSelColor,`const o=orders.find(i=>i.id===${o.id});if(o){o.purchaseType=this.value;renderOrder();autoSave();}`)}</div></div></td>
     <td class="w-money" onclick="event.stopPropagation()">
-      <div class="w-brk${_wBrkOpen.has(o.id)?' open':''}" data-oid="${o.id}">${es.length?es.map(e=>`<div class="${e.field==='fee'?'fee':''}"><span>${e.lb}</span><b class="mono">${e.amt.toLocaleString('ko-KR')}</b></div>`).join(''):'<div><span>결제 없음</span></div>'}</div>
+      <div class="w-brk${_wBrkOpen.has(o.id)?' open':''}" data-oid="${o.id}">${es.length?es.map(e=>`<div class="${e.field==='fee'?'fee':''}"><span>${e.lb}</span><b class="mono${e.est?' est-v':''}">${e.amt.toLocaleString('ko-KR')}${e.est?' '+EST_TAG:''}</b></div>`).join(''):'<div><span>결제 없음</span></div>'}</div>
       <div class="mono w-cost" onclick="openPriceModal(${o.id})" onmouseenter="showPricePop(event,${o.id})" onmouseleave="hidePricePop()" title="클릭 시 수정">${costCellHtml(o,v.tc)}</div></td>
     <td class="w-cpn" onclick="event.stopPropagation()">${couponColHtml(o)}</td>
     <td class="w-act" onclick="event.stopPropagation()"><button class="del-btn w-del" title="삭제" onclick="event.stopPropagation();if(confirm('삭제?')){pcBeforeOrderDelete(${o.id});orders=orders.filter(i=>i.id!==${o.id});pcSettle();renderOrder();autoSave();}">✕</button></td>
@@ -2773,7 +2781,8 @@ function couponColHtml(o){
             :`<div onclick="openCouponPop(event,${o.id})" style="cursor:pointer;display:inline-flex;align-items:center;justify-content:center;width:74px;box-sizing:border-box;padding:0 4px;line-height:1.15;border-radius:8px;border:1px solid var(--border);background:transparent;"><span style="font-size:13px;color:var(--text3);">-</span></div>`;
 }
 function costCellHtml(o,tc){
-  const f=_showForeign?foreignTotal(o):null;
+  const f=_showForeign?foreignTotal(o):null;const est=f?0:holdEst(o);tc=(Number(tc)||0)+est;
+  const estH=est?`<div style="text-align:right;margin-top:1px;line-height:1;" title="한화가 비어 있는 결제를 환율로 어림해 더한 금액이에요">${EST_TAG}</div>`:'';
   const sym=f?curSym(f.currency):'₩';
   const col=f?curColor(f.currency):'';
   // 할인액 — 단일쿠폰 차감분 + 묶음쿠폰(할인정보) 비율 분담분
@@ -2796,15 +2805,15 @@ function costCellHtml(o,tc){
   const symStyle=`flex-shrink:0;font-weight:700;font-size:15px;line-height:1;font-family:'Malgun Gothic','맑은 고딕','Segoe UI',system-ui,sans-serif;${col?`color:${col};`:'color:var(--text3);'}`;
   const _now=`<div style="display:flex;align-items:baseline;justify-content:space-between;gap:4px;">
     <span style="${symStyle}${sym==='￦'?'transform:scaleX(1.12);transform-origin:left center;color:var(--text2);':''}">${sym}</span>
-    <span style="${col?`color:${col};`:''}">${val}${f&&f.mixed?'<span style="font-size:9px;color:var(--text3);">+</span>':''}</span>
-  </div>${sub?`<div style="display:flex;align-items:baseline;justify-content:flex-end;gap:3px;margin-top:1px;font-size:11px;font-weight:600;color:var(--yellow);line-height:1;"><span style="font-size:10px;">▼</span>${sub}</div>`:''}${misH}${pStr?`<div style="display:flex;align-items:baseline;justify-content:flex-end;gap:3px;margin-top:1px;font-size:11px;font-weight:600;color:var(--green);line-height:1;"><span style="font-size:10px;">P</span>${pStr}</div>`:''}`;
+    <span class="${est?'est-v':''}" style="${col?`color:${col};`:''}">${val}${f&&f.mixed?'<span style="font-size:9px;color:var(--text3);">+</span>':''}</span>
+  </div>${sub?`<div style="display:flex;align-items:baseline;justify-content:flex-end;gap:3px;margin-top:1px;font-size:11px;font-weight:600;color:var(--yellow);line-height:1;"><span style="font-size:10px;">▼</span>${sub}</div>`:''}${estH}${misH}${pStr?`<div style="display:flex;align-items:baseline;justify-content:flex-end;gap:3px;margin-top:1px;font-size:11px;font-weight:600;color:var(--green);line-height:1;"><span style="font-size:10px;">P</span>${pStr}</div>`:''}`;
   // 할인전 금액 (잠금 상태에서 마우스를 올리면 표시)
   const preVal=f?fmtForeign(f.amount+fPos):((tc+krwDisc)?Number(tc+krwDisc).toLocaleString('ko-KR'):'-');
   const hasDisc=f?(fDisc+fPos)>0:krwDisc>0;
   const _pre=`<div style="display:flex;align-items:baseline;justify-content:space-between;gap:4px;">
     <span style="${symStyle}${sym==='￦'?'transform:scaleX(1.12);transform-origin:left center;color:var(--text2);':''}">${sym}</span>
     <span style="${col?`color:${col};`:''}">${preVal}</span>
-  </div><div style="display:flex;justify-content:flex-end;margin-top:1px;font-size:10px;font-weight:600;color:var(--text3);line-height:1;">할인전</div>`;
+  </div><div style="display:flex;justify-content:flex-end;margin-top:1px;font-size:10px;font-weight:600;color:var(--text3);line-height:1;">할인전</div>${estH}`;
   return hasDisc?`<div class="cc-now">${_now}</div><div class="cc-pre">${_pre}</div>`:_now;
 }
 function fmtCur(n,cur){if(!n)return'-';const sym=curSym(cur);const k=isKRW(cur);const v=k?Number(n).toLocaleString('ko-KR'):fmtForeign(n);return k?v+sym:sym+v;}
@@ -2887,6 +2896,17 @@ function totalCost(o){
   base-=couponDeduction(o);
   return Math.max(0,base);
 }
+function krwEstTxt(o,tc){const e=holdEst(o);return e?'<span class="est-v">₩'+(tc+e).toLocaleString('ko-KR')+' '+EST_TAG+'</span>':tc?'₩'+tc.toLocaleString('ko-KR'):'-';}
+// ── 임시 금액: 결제일·외화는 있는데 한화가 빈 결제칸 → 환율로 어림한 원화. 저장하지 않고 화면에만 '(임시)'를 붙여 표시 (통계·카드 실적 합계에는 안 들어감) ──
+function holdEstKrw(amt,cur){return Math.round((Number(amt)||0)*(Number(fxRateOf(cur))||fxRateK(cur)));}
+function holdFieldsOf(o){const lp=(o&&o.localPrices)||{},c=(o&&o.costs)||{},cd=(o&&o.costDates)||{},out=[];if(!o||o.released)return out;
+  const base=o.purchaseType==='중고거래'?['used']:o.purchaseType==='전액구매'?['fullPayment']:['pre','official','balance'];
+  [...base,'shipping',...EXTRA_FIELDS].forEach(f=>{const l=lp[f];if(!l||!(Number(l.amount)>0)||isKRW(l.currency)||(Number(c[f])||0)>0)return;
+    const d=String(cd[f]||'').trim();if(!d)return;   // 그 결제칸에 결제일이 없으면 기록용 현지가 — 보류 아님
+    out.push({o,f,d,amt:Number(l.amount),cur:l.currency,est:holdEstKrw(l.amount,l.currency)});});
+  return out;}
+function holdEst(o){return holdFieldsOf(o).reduce((a,h)=>a+h.est,0);}
+const EST_TAG='<span class="est-tag">(임시)</span>';
 // 음수 쿠폰(단일+묶음 분담)의 차감액(원화, 양수 반환)
 function cardBenSum(o,k){let s=0;if(o&&o.cardBen)Object.values(o.cardBen).forEach(v=>{s+=Number(v&&v[k])||0;});return s;}
 function couponDeduction(o){
@@ -3938,7 +3958,7 @@ function amPayHistHtml(){
   rows.forEach(r=>{
     sumPay+=r.amt;
     h+=`<div class="ph-row" onmouseenter="amFieldHl('${r.f}',true)" onmouseleave="amFieldHl('${r.f}',false)">
-      <div class="ph-h"><span class="mono ph-d">${r.date||'날짜 없음'}</span><b>${lab(r.f)}</b><b class="mono ph-a">${r.amt?w(r.amt):'<span style="color:var(--text3);">한화 없음</span>'}</b></div>`;
+      <div class="ph-h"><span class="mono ph-d">${r.date||'날짜 없음'}</span><b>${lab(r.f)}</b><b class="mono ph-a">${r.amt?w(r.amt):(r.date&&r.lp>0&&!isKRW(r.cur||'¥(위안)')?'<span class="est-v">'+w(holdEstKrw(r.lp,r.cur||'¥(위안)'))+' '+EST_TAG+'</span>':'<span style="color:var(--text3);">한화 없음</span>')}</b></div>`;
     if(r.lp)h+=`<div class="ph-lp mono">${curSym(r.cur||'¥(위안)')} ${fmtForeign(r.lp)}</div>`;
     _amCoupons.forEach((c,i)=>{if(c.field===r.f&&Number(c.amount)){used.c.add(i);const a=Number(c.amount);if(a<0&&isKRW(c.currency||'₩'))sumDisc+=-a;h+=sub('cpn','쿠폰'+(i+1),fmtCur(a,c.currency)+(cpnAltTxt(o,c,true)?' '+cpnAltTxt(o,c,true):''));}});
     _amPoints.forEach((c,i)=>{if(c.field===r.f&&Number(c.amount)){used.p.add(i);h+=sub('pt','포인트'+(i+1),fmtCur(c.amount,c.currency));}});
@@ -4515,8 +4535,14 @@ function bmwSkipHtml(){
 // 카드·월별 혜택 적용 여부 (기본: 꺼짐 → 켤 때 확인 후 고정)
 // 월 혜택 켜짐 여부 — 그 달을 직접 켜거나 끈 적이 없으면 직전 달 설정을 이어받음 (지난달 적용 → 이번 달도 자동 적용)
 function pcPrevMonth(m){let [y,mm]=String(m).split('-').map(Number);mm--;if(mm<1){mm=12;y--;}return y+'-'+String(mm).padStart(2,'0');}
-function pcMonthState(card,month){const ms=card&&card.months;if(!ms||!month)return null;let m=month;
-  for(let i=0;i<60;i++){const e=ms[m];if(e&&e.on!=null)return {on:!!e.on,from:m};m=pcPrevMonth(m);}return null;}
+function pcMonthState(card,month){if(!card||!month)return null;const ms=card.months||{};let m=month;
+  for(let i=0;i<60;i++){const e=ms[m];if(e&&e.on!=null)return {on:!!e.on,from:m};const p=pcPrevMonth(m);if(pcReqMet(card,p))return {on:true,from:p,req:true};m=p;}return null;}
+// 전월 실적 조건을 적어둔 카드: 그 달 사용액(수수료 포함)이 조건 이상이면 다음 달 혜택이 자동으로 켜짐 (직접 켜거나 끈 달은 그대로)
+function pcReqMet(card,month){const q=Number(card&&card.prevReq)||0;if(!(q>0))return false;
+  let b=0;Object.values(bundleCoupons||{}).forEach(bc=>{if(bc&&bc.card&&bc.card.card===card.id&&bc.card.month===month&&pcBcLive(bc))b+=Number(bc.card.base)||0;});
+  return b>=q||(b>0&&pcSpend(card.id,month)>=q);}
+function pcReqTxt(card,month){const q=Number(card&&card.prevReq)||0;if(!(q>0))return '';const p=pcPrevMonth(month),v=pcSpend(card.id,p),ok=v>=q;
+  return `${pcMonthLabel(p)} 실적 ￦ ${v.toLocaleString('ko-KR')} / ${q.toLocaleString('ko-KR')} <b style="color:var(${ok?'--green':'--yellow'});">${ok?'달성':'￦ '+(q-v).toLocaleString('ko-KR')+' 부족'}</b>`;}
 function pcMonthOn(card,month){const st=pcMonthState(card,month);return !!(st&&st.on);}
 function pcMonthInherited(card,month){const st=pcMonthState(card,month);return !!(st&&st.on&&st.from!==month);}
 function pcMonthLocked(card,month){return !!(card&&card.months&&card.months[month]&&card.months[month].locked);}
@@ -4586,7 +4612,11 @@ function pcFixSameDayOrder(){pcFixInheritMonths();try{const g={};
   if(n)pcSettle(true);}catch(e){console.error(e);}}
 function pcTouch(bc){if(!_pcInRecalc&&bc&&bc.card&&bc.card.card&&bc.card.month)_pcTouched.add(bc.card.card+'|'+bc.card.month);}
 function pcSettle(quiet){
-  if(!_pcTouched.size)return 0;const keys=[..._pcTouched];_pcTouched=new Set();
+  if(!_pcTouched.size)return 0;
+  // 전월 실적 조건이 있는 카드는 이 달 사용액이 뒤의 달 혜택 켜짐을 바꾸므로 뒤의 달도 함께 다시 계산
+  [..._pcTouched].forEach(k=>{const [cid,m]=k.split('|');const is=payCards.find(i=>(i.cards||[]).some(c=>c.id===cid)),cd=pcCard(is,cid);if(!cd||!(Number(cd.prevReq)>0))return;
+    Object.values(bundleCoupons||{}).forEach(bc=>{if(pcBcLive(bc)&&bc.card&&bc.card.card===cid&&bc.card.month>m)_pcTouched.add(cid+'|'+bc.card.month);});});
+  const keys=[..._pcTouched];_pcTouched=new Set();
   const snap=()=>{const m={};Object.entries(bundleCoupons||{}).forEach(([c,bc])=>{if(bc&&bc.card&&keys.includes(bc.card.card+'|'+bc.card.month))m[c]=(Number(bc.card.disc)||0)+'/'+(Number(bc.card.point)||0);});return m;};
   const before=snap();_pcInRecalc=true;try{keys.forEach(k=>{const [cid,m]=k.split('|');pcRecalcMonth(cid,m);});}finally{_pcInRecalc=false;}
   const after=snap();const changed=Object.keys(after).filter(c=>before[c]!=null&&before[c]!==after[c]).length;
@@ -4679,9 +4709,9 @@ function pcMonthToggleHtml(card,month,ctx){
   return `<div class="pc-mtog ${on?'on':''}">
     <span class="lb">${lab} 혜택</span>
     <button type="button" class="sw ${on?'on':''}" ${lk?'disabled':''} onclick="pcSetMonth('${card.id}','${month}',${!on}${ctx?','+ctx:''})" title="${lk?'고정됨 — 해제 후 변경':'켜기/끄기'}"><i></i></button>
-    <span class="st">${on?(pcMonthInherited(card,month)?'적용 <small style="color:var(--text3);font-weight:400;">· 지난달에 이어 자동</small>':'적용'):'미적용'}</span>
+    <span class="st">${on?(pcMonthInherited(card,month)?`적용 <small style="color:var(--text3);font-weight:400;">· ${pcMonthState(card,month).req&&pcMonthState(card,month).from===pcPrevMonth(month)?'전월 실적 달성으로 자동':'지난달에 이어 자동'}</small>`:'적용'):'미적용'}</span>
     ${lk?`<span class="lk">🔒 고정</span><button type="button" class="pc-mini-btn" style="border-color:var(--border2);background:transparent;color:var(--text2);" onclick="pcUnlockMonth('${card.id}','${month}')">해제</button>`:''}
-  </div>`;
+  </div>${Number(card.prevReq)>0?`<div class="pc-req" style="font-size:12px;color:var(--text2);margin-top:6px;">${pcReqTxt(card,month)}</div>`:''}`;
 }
 function bmwPickIss(id){_bmw.feeModes={};_bmw.pcIss=id;const iss=pcIssuer(id);_bmw.pcCard=iss&&iss.cards&&iss.cards.length===1?iss.cards[0].id:null;_bmw.pcOff=[];bmwRender();}
 function bmwPickCard(id){_bmw.feeModes={};_bmw.pcCard=id;_bmw.pcOff=[];bmwRender();}
@@ -4743,7 +4773,6 @@ function bmwCardStepHtml(){
       <span style="font-size:16px;color:var(--text2);">결제금액 ${Number(_bmw.totalKrw)>0?'(한화 총액)':'(각 결제칸 합계)'}${_bmw.keys.some(bmwSkipped)?' <span style="font-size:13px;color:var(--text3);">· 빠진 결제 제외</span>':''} <span style="font-size:13px;color:var(--text3);">· 수수료 별도</span></span><b class="mono" style="font-size:20px;">￦ ${base.toLocaleString('ko-KR')}</b></div>`;
   h+=`<div style="margin-bottom:8px;">${pcMonthToggleHtml(r.card,r.month,'bmwRender')}</div>`;
   if(!r.active)h+=`<div style="font-size:13px;color:var(--yellow);margin-bottom:8px;">${pcMonthLabel(r.month)} 혜택이 꺼져 있어 할인·적립이 0으로 계산됩니다. 위 스위치로 켤 수 있어요.</div>`;
-  if(r.card.prevReq)h+=`<div style="font-size:13px;color:var(--text3);margin-bottom:8px;">전월 실적 조건 ￦ ${Number(r.card.prevReq).toLocaleString('ko-KR')} — 충족 여부는 직접 확인해주세요</div>`;
   if(r.later)h+=`<div style="font-size:13px;color:var(--text3);margin-bottom:8px;">결제 순서대로 한도를 씁니다 — 이 결제보다 늦은 결제 ${r.later}건은 적용할 때 남은 한도에 맞춰 다시 계산돼요.</div>`;
   if(!r.rows.length)h+=`<div style="font-size:15px;color:var(--text3);padding:10px 0;">이 카드에 등록된 혜택이 없어요. 결제카드 탭에서 혜택을 추가할 수 있어요.</div>`;
   h+=r.rows.map(x=>{const pt=x.b.type==='point';const col=pt?'var(--cyan)':'var(--yellow)';
@@ -4935,7 +4964,7 @@ function renderPayCards(){
       <div class="pc-f"><label>끝 4자리</label><input class="form-input mono" maxlength="4" inputmode="numeric" value="${pcEsc(card.last4)}" placeholder="1234" onchange="pcSet('last4',this.value.replace(/\\D/g,'').slice(0,4))"></div>
       <div class="pc-f"><label>종류</label><select class="form-select" onchange="pcSet('kind',this.value)"><option value="credit" ${card.kind!=='check'?'selected':''}>신용카드</option><option value="check" ${card.kind==='check'?'selected':''}>체크카드</option></select></div>
       <div class="pc-f"><label>카드 색상</label><div class="pc-colors">${PC_COLORS.map(c=>`<span style="background:${c};" class="${c===cc?'on':''}" onclick="pcSet('color','${c}')"></span>`).join('')}</div></div>
-      <div class="pc-f"><label>전월 실적 조건</label><input class="form-input mono" inputmode="numeric" value="${card.prevReq||''}" placeholder="300000" onchange="pcSet('prevReq',Number(this.value.replace(/\\D/g,''))||0)"></div>
+      <div class="pc-f"><label>전월 실적 조건</label><input class="form-input mono" inputmode="numeric" value="${card.prevReq||''}" placeholder="300000" title="적어두면 전월 사용액이 이 금액 이상일 때 다음 달 혜택이 자동으로 켜져요" onchange="pcSet('prevReq',Number(this.value.replace(/\\D/g,''))||0);pcTouchCard(pcCur().card.id);autoSave();"></div>
       <div class="pc-f"><label>연회비</label><input class="form-input mono" inputmode="numeric" value="${card.fee||''}" placeholder="15000" onchange="pcSet('fee',Number(this.value.replace(/\\D/g,''))||0)"></div>
       <div class="pc-f" style="grid-column:span 2;"><label>메모</label><input class="form-input" value="${pcEsc(card.memo)}" placeholder="예: 해외결제 전용, 실적 제외 항목 등" onchange="pcSet('memo',this.value)"></div>
     </div>
@@ -5174,6 +5203,7 @@ function pcDelCard(issId,cardId){
 }
 // ── 패치노트 (최신순, 짧게) ──
 const PATCH_NOTES=[
+  ['26.12.29',['카드 전월 실적 조건을 채우면 다음 달 혜택이 자동으로 켜짐 (사용액은 수수료 포함 · 직접 켜거나 끈 달은 그대로) · 카드 탭과 카드 마법사에 전월 실적 달성/부족 금액 표시','결제일과 외화만 있고 한화가 빈 결제는 환율로 어림한 원화를 (임시)로 표시 — 수정 창·구매목록·카드보기·금액 상세·보류 알림 (저장되지 않고 통계·카드 실적에는 안 들어감)']],
   ['26.12.27',['설정에 로딩 이미지 추가: gif·영상을 등록하면 앱을 여는 동안 전체 화면으로, 드라이브 동기화·사진 업로드 중에는 작게 표시 (ON/OFF, 최소 표시 시간, 미리보기, 삭제 · 기기마다 따로 등록)','로딩 이미지에서 캐릭터 40종을 이름으로 골라 쓸 수 있음 (소속별 목록, 내 파일과 바꿔 쓰기 가능)','로딩 화면이 뒤를 가리지 않고 투명하게 표시 (설정에서 배경 투명도 0~100% 조절) · 드라이브 동기화 중에는 로딩 이미지를 띄우지 않음 (상단 구름 표시와 중복)']],
   ['26.12.21',['카드 탭: 사용금액을 수수료 포함 금액으로 (카드 할인 적용 전)','카드 탭: 맨 위에 해당 월 카드 사용금액 합계 추가 (◀ ▶ 로 달 이동)','카드 탭: 카드별·카드사별 사용금액 글씨를 키우고 다크/화이트 테마에 맞는 색으로']],
   ['26.12.08',['모바일: 위시 목록 행에 이름이 안 보이던 문제 — 이름 / 종류·제조사 / 수정·가격 3줄로','모바일: 구매목록 검색창을 흐리게 하지 않고, 검색 모드·OR/AND 버튼은 지금 것만 보이게 접음 (누르면 펼침) — 입력칸이 넓어짐','모바일: 구매목록 아래 여백을 늘려 마지막 상품이 검색창·떠 있는 버튼에 가리지 않게, ＋추가·⚠ 버튼 조금 작게','모바일: 통계 월별 그래프가 화면 밖으로 잘리고 금액이 겹치던 문제 — 금액을 \'376만\'처럼 줄여 쓰고 12달이 한 화면에','모바일: ＋추가·⚠ 버튼을 흐리게 두지 않음 (터치는 마우스 가까이 효과가 없음), 통계 탭이 옆으로 4px 밀리던 문제','모바일: 삭제 ✕ 버튼 터치 영역 36px 이상, 카드 탭 안내문 \'왼쪽\' → \'위\'','설정 > 앱 설정에 경량화 ON / OFF 2개 추가 (기본 OFF, 장단점 설명 포함) — 스냅샷 줄이기(10개 → 3개) · 구매목록 나눠 그리기(100개씩, 아래로 내리면 자동으로 이어서)','저장 공간이 가득 차면 조용히 넘어가지 않고 알림 — 스냅샷이 넘치면 스냅샷을 비우고 데이터는 저장','카드 월 혜택: 그 달을 직접 켜거나 끄지 않았으면 직전 달 설정을 이어받음 — 지난달 적용이면 이번 달도 자동 적용 (카드 탭·마법사 스위치 옆에 \'지난달에 이어 자동\' 표시, 끄면 그 달만 꺼짐)','방출 탭 썸네일 2열: 글씨 1.4배','기간설정에 기본 기간 추가: 올해 / 작년 / 이번달 / 이번주(월~일) / 오늘 — 누르면 바로 적용','기간설정에 월 고르기 추가: 연도를 ◀ ▶ 로 넘기고 월을 누르면 그 달 1일~말일로 바로 적용','검색창 렉 줄임: 운송장·금액·날짜 모드에서 한글 등 검색 조건이 안 되는 글자를 치면 목록을 다시 그리지 않음 (전에는 칠 때마다 전체 목록을 다시 그림) · 한글 조합 중에는 자모마다 그리지 않고 잠깐 모았다가 한 번에','설정 > 앱 설정에 \x27방출 항목 흐리게\x27 ON / OFF 추가 — 끄면 구매목록·그룹 보기·통계 상세의 방출 상품도 다른 상품과 같은 밝기 (기본 ON)']],
@@ -5555,8 +5585,14 @@ function pcHl(el,on){
 // ── 수정 창 결제칸 '카드' 버튼 → 카드 혜택 마법사 ──
 const PC_FIELD_REV={ship:'shipping',full:'fullPayment'};
 function pcSoloLabel(so){const o=orders.find(x=>x.id===so.id);return (o?(o.charName||'(이름없음)')+' · ':'')+(BM_FIELDS[so.f]||so.f);}
+// 결제일·외화만 있고 한화가 비어 있으면 한화 칸 안에 연한 글씨로 '00,000 (임시)' — 입력값이 아니라 안내 글씨라 저장되지 않음
+function amEstSync(){
+  amLiveFields().forEach(r=>{const el=amAmtEl(r.f);if(!el)return;const cur=r.cur||'¥(위안)',on=!(r.amt>0)&&r.lp>0&&!!r.date&&!isKRW(cur);
+    el.classList.toggle('am-est',on);el.classList.toggle('am-est-l',on&&holdEstKrw(r.lp,cur)>=100000);el.placeholder=on?holdEstKrw(r.lp,cur).toLocaleString('ko-KR')+' (임시)':'0';});
+}
+['input','change','focusout'].forEach(ev=>document.addEventListener(ev,e=>{if(e.target.closest&&e.target.closest('#am-costs'))setTimeout(amEstSync,0);}));
 function amInjectCardBtns(){
-  const box=document.getElementById('am-costs');if(!box)return;
+  const box=document.getElementById('am-costs');if(!box)return;setTimeout(amEstSync,0);
   const o=_addEditId!=null?orders.find(x=>x.id===_addEditId):null;
   box.querySelectorAll('input[id^="cf-"][id$="-grp"]').forEach(inp=>{
     const fid=inp.id.slice(3,-4),f=PC_FIELD_REV[fid]||fid,row=inp.parentElement;
@@ -6473,7 +6509,7 @@ function getSorted(){
     if(sortKey==='ldate')return(parseDate(latestPayDate(a))-parseDate(latestPayDate(b)))*sortDir;
     if(sortKey==='added')return((Number(a.id)||0)-(Number(b.id)||0))*sortDir;
     if(sortKey==='price')return(mainPrice(a)-mainPrice(b))*sortDir;
-    if(sortKey==='total')return(totalCost(a)-totalCost(b))*sortDir;
+    if(sortKey==='total')return(totalCost(a)+holdEst(a)-totalCost(b)-holdEst(b))*sortDir;
     // 문자열 ㄱㄴㄷ 정렬
     const av=a[sortKey]||'',bv=b[sortKey]||'';
     return av.localeCompare(bv,'ko')*sortDir;
@@ -7471,7 +7507,7 @@ function renderOrderMobile(data,rest){
         <div class="mrow-meta"><span class="mono">${pd||'-'}</span><span>·</span><span style="color:${PT_COL[o.purchaseType]||'var(--text2)'}">${o.purchaseType||''}</span>${getGroupKey(o)?'<span class="badge bg-p" style="font-size:10px;">묶음</span>':''}</div>
       </div>
       <div class="mrow-side">
-        <div class="mrow-cost" onclick="event.stopPropagation();openPriceModal(${o.id})">${tc?'₩'+tc.toLocaleString('ko-KR'):'-'}</div>
+        <div class="mrow-cost" onclick="event.stopPropagation();openPriceModal(${o.id})">${krwEstTxt(o,tc)}</div>
         <div onclick="event.stopPropagation()">${statusCellHtml(o,status)}</div>
       </div>
     </div>`;
@@ -7582,7 +7618,7 @@ function cardAmountHtml(o){
   const tc=totalCost(o);
   if(_cardCurr==='hide')return '';
   if(_cardCurr==='foreign'){const f=orderForeign(o);if(f)return fmtForeignU(f.amount,f.currency);}
-  return tc?`₩${tc.toLocaleString('ko-KR')}`:'-';
+  return krwEstTxt(o,tc);
 }
 function setCardView(v){
   _cardView=v;
@@ -7728,7 +7764,7 @@ function renderCards(){
           <div style="font-size:16px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${o.charName||'-'}</div>
           <div style="font-size:13px;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${o.maker||''}</div>
         </div>
-        <div style="font-size:17px;font-family:'Space Mono',monospace;color:var(--accent);font-weight:700;white-space:nowrap;flex-shrink:0;">${tc?'₩'+tc.toLocaleString('ko-KR'):'-'}</div>
+        <div style="font-size:17px;font-family:'Space Mono',monospace;color:var(--accent);font-weight:700;white-space:nowrap;flex-shrink:0;">${krwEstTxt(o,tc)}</div>
       </div>
     </div>`;
   }).join('');
@@ -9423,6 +9459,7 @@ function showPricePop(e, id){
     if(c.extra2)      rows+=`<div class="price-pop-row"><span>기타비용2${cd.extra2?` <span class="sub">${cd.extra2}</span>`:''}${lpTag('extra2')}</span><span class="mono">${pw$(c.extra2)}</span></div>`;
     if(c.extra)       rows+=`<div class="price-pop-row"><span>기타비용${cd.extra?` <span class="sub">${cd.extra}</span>`:''}${lpTag('extra')}</span><span class="mono">${pw$(c.extra)}</span></div>`;
   }
+  holdFieldsOf(o).forEach(h=>{rows+=`<div class="price-pop-row"><span>${BM_FIELDS[h.f]||h.f} <span class="sub">${h.d}</span>${lpTag(h.f)}</span><span class="mono est-v">￦ ${h.est.toLocaleString('ko-KR')} ${EST_TAG}</span></div>`;});
   // ── 참고용 직구가 블록: 있을 때만 오른쪽 열로 분리 ──────────
   let estRows='';
   if(o.localPrice?.amount){
@@ -9442,7 +9479,7 @@ function showPricePop(e, id){
   // 원화 할인액: 단일쿠폰 차감분 + 묶음쿠폰(할인정보) 비율 분담분
   const ded=couponDeduction(o);
   const totDiscKrw=ded+bundleKrwShare(o);
-  rows+=`<div class="price-pop-row total"><span>총비용</span><span class="mono" style="color:var(--accent);">￦ ${tc.toLocaleString('ko-KR')}${totDiscKrw?` + ${totDiscKrw.toLocaleString('ko-KR')}`:''}</span></div>`;
+  rows+=`<div class="price-pop-row total"><span>총비용</span><span class="mono" style="color:var(--accent);">￦ ${(tc+holdEst(o)).toLocaleString('ko-KR')}${holdEst(o)?' '+EST_TAG:''}${totDiscKrw?` + ${totDiscKrw.toLocaleString('ko-KR')}`:''}</span></div>`;
   cpnFormulaRows(o).forEach(r=>{rows+=`<div class="price-pop-row minor" style="color:${r.color};"><span>🎟 쿠폰</span><span class="mono" style="font-size:11px;">${r.label} ${r.text}</span></div>`;});
   if(couponKrw>0) rows+=`<div class="price-pop-row coupon"><span>🎟 쿠폰 절약 (참고)</span><span class="mono" style="color:var(--yellow);">￦ ${couponKrw.toLocaleString('ko-KR')}</span></div>`;
   if(gcKrw) rows+=`<div class="price-pop-row minor" style="color:var(--pink);"><span>🔗 묶음쿠폰 포함</span><span class="mono">￦ ${Math.abs(gcKrw).toLocaleString('ko-KR')}</span></div>`;
@@ -12333,10 +12370,7 @@ function renderWarnBadge(){
 // ── 결제금액 보류: 결제일·외화는 있는데 한화가 비어 있는 결제칸 (해외결제는 카드사 청구일에야 확정) ──
 function computeHolds(){
   const out=[];
-  (orders||[]).forEach(o=>{if(o.released)return;const lp=o.localPrices||{},c=o.costs||{},cd=o.costDates||{};
-    Object.keys(BM_FIELDS).forEach(f=>{const l=lp[f];if(!l||!(Number(l.amount)>0)||isKRW(l.currency))return;if((Number(c[f])||0)>0)return;
-      const d=cd[f]||'';if(!d)return;   // 그 결제칸에 결제일이 없으면 기록용 현지가 — 보류 아님
-      out.push({o,f,d,amt:Number(l.amount),cur:l.currency});});});
+  (orders||[]).forEach(o=>out.push(...holdFieldsOf(o)));
   return out.sort((a,b)=>String(a.d).localeCompare(String(b.d)));
 }
 function renderHoldBadge(onOrder){
@@ -12360,11 +12394,12 @@ function toggleHoldPop(e){
   hp.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
       <span style="font-size:13px;font-weight:700;color:var(--cyan);">결제금액 보류 <span style="color:var(--text2);font-weight:400;">${h.length}건</span></span>
       <button onclick="document.getElementById('hold-pop').style.display='none'" style="background:transparent;border:none;color:var(--text3);cursor:pointer;font-size:14px;">✕</button></div>
-    <div style="font-size:11px;color:var(--text3);margin-bottom:8px;line-height:1.5;">결제일과 외화는 있지만 한화가 비어 있어요. 카드사 청구액이 확정되면 한화를 입력해주세요.</div>
+    <div style="font-size:11px;color:var(--text3);margin-bottom:8px;line-height:1.5;">결제일과 외화는 있지만 한화가 비어 있어요. 카드사 청구액이 확정되면 한화를 입력해주세요.<br>(임시) 금액은 지금 환율로 어림한 값이라 수수료가 빠져 있고, 통계와 카드 실적에는 들어가지 않아요.</div>
     ${h.map(x=>`<div onclick="document.getElementById('hold-pop').style.display='none';openAddModal(${x.o.id})" style="display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:var(--rs);cursor:pointer;font-size:12px;" onmouseover="this.style.background='var(--surface)'" onmouseout="this.style.background=''">
       <span class="mono" style="color:var(--text3);font-size:11px;min-width:56px;flex-shrink:0;">${x.d}</span>
       <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${pcEsc(x.o.charName||'(이름없음)')} <span style="color:var(--text3);">${x.f.startsWith('extra')?extraLabel(x.f):BM_FIELDS[x.f]}</span></span>
-      <span class="mono" style="color:var(--yellow);flex-shrink:0;">${fx(x.amt,x.cur)}</span></div>`).join('')}
+      <span class="mono" style="flex-shrink:0;text-align:right;line-height:1.35;"><span style="color:var(--yellow);">${fx(x.amt,x.cur)}</span><br><span class="est-v">￦ ${x.est.toLocaleString('ko-KR')} ${EST_TAG}</span></span></div>`).join('')}
+    <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;padding:6px 6px 0;"><span>합계</span><span class="mono est-v">￦ ${h.reduce((a,x)=>a+x.est,0).toLocaleString('ko-KR')} ${EST_TAG}</span></div>
     <div style="font-size:11px;color:var(--text3);border-top:1px solid var(--border);padding-top:6px;margin-top:6px;">항목 클릭 시 수정 창이 열립니다</div>`;
   hp.style.display='block';
   setTimeout(()=>{function _c(ev){const f=document.getElementById('fab-hold');if(hp.contains(ev.target)||(f&&f.contains(ev.target)))return;hp.style.display='none';document.removeEventListener('click',_c);}document.addEventListener('click',_c);},50);
