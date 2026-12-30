@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta name="build" content="2026-12-29 16:17">
+<meta name="build" content="2026-12-31 03:19">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>피규어 구매 리스트 v125</title>
@@ -132,9 +132,23 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans KR',sans-seri
 :is(#stats-wish,#stats-sell) .stat-card{padding:12px 16px !important;}
 :is(#stats-wish,#stats-sell) .stat-label{font-size:18px !important;}
 :is(#stats-wish,#stats-sell) .stat-value{font-size:32px !important;line-height:1.25;}
-:is(#stats-wish,#stats-sell) .stat-value+div{font-size:14px !important;text-align:right;}
+.stat-card.has-tip{position:relative;}
+.stat-tip{position:absolute;right:0;top:calc(100% + 6px);z-index:60;padding:9px 14px;border-radius:var(--rs);background:var(--surface2);border:1px solid var(--border2);box-shadow:0 6px 20px rgba(0,0,0,.35);font-size:15px;line-height:1.6;color:var(--text);text-align:right;white-space:nowrap;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s;}
+.stat-card.has-tip:hover .stat-tip{opacity:1;visibility:visible;}
 @media (max-width:1100px){#stats-sell .stat-value{font-size:24px !important;}}
-@media (max-width:760px){:is(#stats-wish,#stats-sell) .stat-card{padding:10px 11px !important;}:is(#stats-wish,#stats-sell) .stat-label{font-size:15px !important;}#stats-wish .stat-value{font-size:24px !important;}#stats-sell .stat-value{font-size:19px !important;}:is(#stats-wish,#stats-sell) .stat-value+div{font-size:12px !important;}}
+@media (max-width:760px){:is(#stats-wish,#stats-sell) .stat-card{padding:10px 11px !important;}:is(#stats-wish,#stats-sell) .stat-label{font-size:15px !important;}#stats-wish .stat-value{font-size:24px !important;}#stats-sell .stat-value{font-size:19px !important;}.stat-tip{font-size:13px;}}
+/* 위시 썸네일 보기 — 열 수(wc-5·4·3)에 따라 글씨 크기·줄 수 */
+#wish-cards{--ty:11px;--nm:15px;--mk:12px;--mm:12px;--pr:14px;--nl:1;--ml:1;}
+#wish-cards.wc-m{--pr:12px;--nl:2;}#wish-cards.wc-m>div{gap:8px !important;}
+#wish-cards.wc-4{--ty:13px;--nm:19px;--mk:15px;--mm:13px;--pr:18px;--nl:2;--ml:2;}
+#wish-cards.wc-3{--ty:16px;--nm:24px;--mk:18px;--mm:15px;--pr:23px;--nl:2;--ml:3;}
+.wc-tx{flex:1;min-width:0;display:flex;flex-direction:column;}
+.wc-ty{font-size:var(--ty);font-weight:700;margin-bottom:2px;padding-right:22px;}
+.wc-nm,.wc-mm{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3;word-break:break-word;}
+.wc-nm{-webkit-line-clamp:var(--nl);font-size:var(--nm);font-weight:700;color:var(--text);}
+.wc-mk{font-size:var(--mk);color:var(--text2);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0;}
+.wc-mm{-webkit-line-clamp:var(--ml);font-size:var(--mm);color:var(--text3);margin-top:2px;}
+.wc-pr{margin-top:auto;padding-top:5px;border-top:1px solid var(--border);text-align:right;font-size:var(--pr);font-weight:700;color:var(--text);white-space:nowrap;}
 .stat-card.stats-tab .stat-value{font-size:16px;}
 .stat-card.stats-tab .stat-label{font-size:10px;}
 .sv-a{color:var(--accent);}.sv-g{color:var(--green);}.sv-r{color:var(--red);}.sv-y{color:var(--yellow);}.sv-c{color:var(--cyan);}.sv-o{color:var(--orange);}.sv-p{color:var(--pink);}
@@ -454,7 +468,15 @@ html.modal-open,body.modal-open{overflow:hidden;}
 .manage-add-row{display:flex;gap:7px;margin-top:10px;}
 .manage-add-row input{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:var(--rs);color:var(--text);font-size:13px;padding:7px 10px;outline:none;font-family:'Noto Sans KR',sans-serif;}
 .manage-add-row input:focus{border-color:var(--accent);}
-/* 구매처 탭 */
+/* 이름등록 탭 (캐릭터명·상호명·구매처) */
+#nm-tabs button{font-size:14px;padding:8px 18px;}
+#nm-tabs span{font-size:11px;font-weight:400;opacity:.8;margin-left:3px;}
+.nm-pane{display:none;}
+.nm-pane.on{display:block;}
+.nm-pane .manage-add-row{margin:0 0 12px;max-width:420px;}
+.nm-pane .manage-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));max-height:none;overflow:visible;}
+.nm-pane .manage-item{min-width:0;}
+.nm-pane .manage-item input{min-width:0;}
 .store-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;}
 .store-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px;}
 .store-card-name{font-size:14px;font-weight:700;margin-bottom:4px;}
@@ -820,12 +842,13 @@ body.rel-dim-off .rel-shade{display:none;}
   .bundle-item > :nth-child(3){grid-area:ty;justify-self:end !important;}
   .bundle-item > :nth-child(4){grid-area:fx;}
   .bundle-item > :nth-child(5){grid-area:kx;}
-  /* 통계: 차트·요약 세로로, 요약 2열, 히스토리 2장씩 */
+  /* 통계: 차트·요약 세로로, 요약 2열, 히스토리 4장씩 */
   #panel-stats div:has(> div > #stats-summary){grid-template-columns:minmax(0,1fr) !important;}
   #panel-stats div:has(> #stats-summary),#panel-stats div:has(> #stats-chart){min-width:0;}
   #stats-chart,#stats-chart-labels{max-width:100%;}
   #stats-summary{grid-template-columns:1fr 1fr !important;}
-  .history-track > div,#history-track > div{flex-basis:calc((100% - 12px)/2) !important;}
+  #panel-stats .st-two{grid-template-columns:minmax(0,1fr);}
+  #history-track .hs-it{flex-basis:calc((100% - 24px)/4);}
   /* 관리: 1열 */
   .manage-grid{grid-template-columns:1fr !important;}
   #panel-manage [style*="grid-template-columns:1fr 1fr 1fr 1fr"]{grid-template-columns:1fr 1fr !important;}
@@ -972,6 +995,22 @@ body.wg-dragging{user-select:none;cursor:grabbing;}
   .wg-grid{grid-template-columns:1fr;}
   .wg-right{margin-left:0 !important;width:100%;justify-content:flex-end;}
 }
+/* ── 즐겨찾기 별 ── */
+.fav-star{position:absolute;top:3px;left:3px;z-index:5;width:22px;height:22px;padding:0;border:none;border-radius:50%;background:rgba(10,10,16,.6);color:rgba(255,255,255,.75);font-size:14px;line-height:22px;text-align:center;cursor:pointer;font-family:inherit;}
+.fav-star.on{color:#ffd166;}
+.fav-star:hover{color:#ffd166;background:rgba(10,10,16,.85);}
+.fav-star.lg{top:8px;left:8px;width:32px;height:32px;line-height:32px;font-size:20px;}
+.fav-star.lg.dn{top:44px;left:6px;}
+.fav-star.in{position:static;background:none;color:var(--text3);vertical-align:middle;}
+.fav-star.in.on{color:var(--yellow);}
+body.list-wide #tbody-order .wrow .fav-star{top:6px;left:6px;width:32px;height:32px;line-height:32px;font-size:20px;}
+.fav-mk{display:none;position:absolute;top:1px;left:3px;z-index:5;font-size:14px;line-height:1.2;color:#ffd166;text-shadow:0 0 3px #000,0 0 3px #000;pointer-events:none;}
+.fav-mk.on{display:block;}
+.ship-th{position:relative;}
+#fav-toggle.on{border-color:var(--yborder);color:var(--yellow);background:var(--ydim,rgba(255,209,102,.08));}
+#fav-toggle.on b{background:var(--yellow);color:#0b0b0f;}
+/* 카드보기: (임시)는 금액 아래 줄로 */
+#cards-grid .est-v .est-tag{display:block;line-height:1.1;}
 /* ── 배송중: 사각 테두리를 따라 빛이 도는 효과 ── */
 @property --shipA{syntax:'<angle>';inherits:false;initial-value:0deg;}
 @keyframes shipSpin{to{--shipA:360deg;}}
@@ -1009,7 +1048,7 @@ body.wg-dragging{user-select:none;cursor:grabbing;}
 #ship-drop .sd-txt{writing-mode:vertical-rl;letter-spacing:4px;font-size:15px;}
 #ship-drop.near,#ship-drop.over{opacity:1;}
 #ship-drop.over{background:#123033;border-style:solid;transform:translateY(-50%) scale(1.05);}
-@media (max-width:760px){ .ship-toggle{padding:0 8px;font-size:12px;} }
+@media (max-width:760px){ .ship-toggle{padding:0 8px;font-size:12px;} #fav-toggle b,#ship-toggle b{display:none;} }
 /* ── 결제카드 탭 ── */
 #pc-summary{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,.6fr) minmax(0,.6fr) minmax(0,1.5fr) minmax(0,1.5fr);gap:8px;margin-bottom:14px;}
 .pc-stat.spend{border-color:var(--aborder);}
@@ -1151,6 +1190,16 @@ td:hover>.pd-wrap.has-rel .pd-b{display:block;}
 .pc-feem button.fb{background:#b7791f;color:#fff;}
 .pc-feem button.fi{background:var(--accent,#7c5cff);color:#fff;}
 .pc-feem.need{outline:2px solid var(--yellow);outline-offset:1px;border-radius:20px;}
+.st-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:20px;align-items:start;}
+#history-viewport{overflow-x:scroll;padding-bottom:6px;}
+#history-track{display:flex;gap:8px;}
+.hs-it{flex:0 0 calc((100% - 32px)/5);min-width:0;cursor:pointer;text-align:center;}
+.hs-th{position:relative;width:100%;aspect-ratio:1/1;border-radius:var(--rs);overflow:hidden;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--text2);}
+.hs-it:hover .hs-th{border-color:var(--accent);}
+.hs-nm{font-size:13px;font-weight:700;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.hs-dt{font-size:12px;font-family:'Space Mono',monospace;color:var(--text2);white-space:nowrap;}
+.hs-dt.dlv{color:var(--green);}
+.hs-ar{position:absolute;top:50%;transform:translateY(-70%);z-index:2;width:28px;height:28px;border-radius:50%;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:16px;line-height:1;cursor:pointer;}
 #history-viewport::-webkit-scrollbar{height:16px;}
 #history-viewport::-webkit-scrollbar-track{background:var(--surface2);border-radius:8px;}
 #history-viewport::-webkit-scrollbar-thumb{background:var(--border2);border-radius:8px;border:3px solid var(--surface2);min-width:60px;}
@@ -1472,7 +1521,7 @@ var LoadImg=(function(){
     <div class="modal" style="max-width:592px;width:100%;">
       <div class="modal-title" style="display:flex;align-items:center;gap:8px;">
         <button type="button" id="am-memo-toggle" onclick="toggleMemoSide()" title="메모·사진 패널 열기/닫기" style="flex-shrink:0;width:24px;height:24px;padding:0;line-height:1;background:transparent;border:none;color:var(--accent);cursor:pointer;font-family:inherit;font-size:14px;">◀</button>
-        <span id="add-modal-title">피규어 추가</span>
+        <span id="add-modal-title">피규어 추가</span><span id="am-fav"></span>
         <button type="button" id="am-dup-btn" onclick="dupOpen()" title="이 항목을 복제 — 복제할 내용을 고를 수 있어요" style="display:none;margin-left:auto;height:24px;padding:0 16px;font-family:inherit;font-size:13px;font-weight:700;line-height:1;border-radius:7px;border:1px solid var(--aborder);background:var(--adim);color:var(--accent);cursor:pointer;">복제</button>
       </div>
       <div id="add-modal-content"></div>
@@ -1536,7 +1585,7 @@ var LoadImg=(function(){
     <button class="tab" onclick="tabGo('wish',this)">위시</button>
     <button class="tab" onclick="tabGo('sell',this)">방출</button>
     <button class="tab" onclick="tabGo('bundle',this)">할인</button>
-    <button class="tab" onclick="tabGo('store',this)">구매처</button>
+    <button class="tab" onclick="tabGo('store',this)">이름등록</button>
     <button class="tab" onclick="tabGo('stats',this)">통계</button>
     <button class="tab" onclick="tabGo('ranking',this)">결산</button>
     <button class="tab" onclick="tabGo('expbal',this)">잔금</button>
@@ -1544,6 +1593,7 @@ var LoadImg=(function(){
     <button class="tab tab-gear" onclick="tabGo('manage',this)" title="관리" style="padding-left:12px;padding-right:12px;"><span>⚙</span></button>
     <div id="tabs-right" style="display:flex;gap:8px;">
     <button type="button" id="patch-btn" class="ship-toggle patch-btn" onclick="togglePatchNotes(event)" title="최근 변경 사항">패치노트</button>
+    <button type="button" id="fav-toggle" class="ship-toggle" onclick="favFilter(!_favOnly)" title="즐겨찾기한 항목만 보기 (구매목록·카드보기·위시·방출)">★ <b>OFF</b></button>
     <button type="button" id="ship-toggle" class="ship-toggle" onclick="toggleShipView()" title="배송중인 항목을 검색창 위에 모아 보기">배송중 <b>OFF</b></button>
     <button id="collapse-btn" onclick="toggleTopSection()"
       style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text2);cursor:pointer;background:var(--surface2);border:1px solid var(--border);border-radius:var(--rs);padding:3px 10px;font-family:inherit;white-space:nowrap;transition:all .15s;"
@@ -1710,20 +1760,21 @@ var LoadImg=(function(){
 
     <!-- 구매유형 · 배송/방출 현황 (전체 폭 막대) -->
     <div id="manage-bars" style="margin-top:20px;display:flex;flex-direction:column;gap:14px;"></div>
-    <!-- 피규어 히스토리 슬라이더 -->
-    <div style="margin-top:20px;">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-        <span style="font-size:13px;font-weight:700;color:var(--text2);">📚 구매 히스토리</span>
-
-      </div>
-      <div style="position:relative;">
-        <button onclick="historySlide(-1)" style="position:absolute;left:-14px;top:50%;transform:translateY(-50%);z-index:2;background:var(--surface2);border:1px solid var(--border);border-radius:50%;width:28px;height:28px;font-size:16px;cursor:pointer;color:var(--text);display:flex;align-items:center;justify-content:center;line-height:1;">‹</button>
-        <div id="history-viewport" style="overflow-x:scroll;border-radius:var(--r);padding-bottom:4px;" onwheel="event.preventDefault();historySlide(event.deltaY>0?1:-1);">
-          <div id="history-track" style="display:flex;gap:12px;"></div>
+    <!-- 구매 히스토리 · 데이터 현황 -->
+    <div class="st-two">
+      <div class="manage-section">
+        <div class="manage-section-title">구매 히스토리 <span id="hs-count" style="font-size:11px;color:var(--text2);font-weight:400;"></span></div>
+        <div style="position:relative;padding:0 26px;">
+          <button type="button" class="hs-ar" style="left:-6px;" onclick="historySlide(-1)" aria-label="이전">‹</button>
+          <div id="history-viewport" onscroll="historyScroll(this)" onwheel="if(historySlide((event.deltaY||event.deltaX)>0?1:-1))event.preventDefault();"><div id="history-track"></div></div>
+          <button type="button" class="hs-ar" style="right:-6px;" onclick="historySlide(1)" aria-label="다음">›</button>
         </div>
-        <button onclick="historySlide(1)" style="position:absolute;right:-14px;top:50%;transform:translateY(-50%);z-index:2;background:var(--surface2);border:1px solid var(--border);border-radius:50%;width:28px;height:28px;font-size:16px;cursor:pointer;color:var(--text);display:flex;align-items:center;justify-content:center;line-height:1;">›</button>
       </div>
-      <div id="history-dots" style="display:flex;justify-content:center;gap:5px;margin-top:10px;"></div>
+      <div class="manage-section">
+        <div class="manage-section-title">데이터 현황</div>
+        <div id="mc-sel" style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px;"></div>
+        <div id="mc-chart"></div>
+      </div>
     </div>
   </div>
 
@@ -1891,12 +1942,28 @@ var LoadImg=(function(){
 
   <!-- 구매처 -->
   <div class="panel" id="panel-store">
-    <div class="stats-row" id="stats-store"></div>
     <div class="toolbar">
-      <input type="text" id="search-store" placeholder="🔍 검색..." style="width:150px;" oninput="renderStore()">
-      <button class="btn primary" onclick="openAddStore()">＋ 구매처 추가</button>
+      <div class="lstyle-tog" id="nm-tabs"><button type="button" data-nm="char" onclick="nmGo('char')">캐릭터명 <span id="char-count"></span></button><button type="button" data-nm="maker" onclick="nmGo('maker')">상호명 <span id="maker-count"></span></button><button type="button" data-nm="store" onclick="nmGo('store')">구매처 <span id="store-count"></span></button></div>
+      <input type="text" id="search-store" placeholder="검색..." style="width:150px;" oninput="nmSearch()">
     </div>
-    <div class="store-grid" id="store-grid"></div>
+    <div class="nm-pane" data-nmp="char">
+      <div class="manage-add-row">
+        <input type="text" id="new-char-input" placeholder="새 캐릭터명 입력..." onkeydown="if(event.key==='Enter')addCharFromManage()">
+        <button class="btn primary" onclick="addCharFromManage()">추가</button>
+      </div>
+      <div class="manage-list" id="char-list"></div>
+    </div>
+    <div class="nm-pane" data-nmp="maker">
+      <div class="manage-add-row">
+        <input type="text" id="new-maker-input" placeholder="새 상호명 입력..." onkeydown="if(event.key==='Enter')addMakerFromManage()">
+        <button class="btn primary" onclick="addMakerFromManage()">추가</button>
+      </div>
+      <div class="manage-list" id="maker-list"></div>
+    </div>
+    <div class="nm-pane" data-nmp="store">
+      <div style="margin-bottom:12px;"><button class="btn primary" onclick="openAddStore()">＋ 구매처 추가</button></div>
+      <div class="store-grid" id="store-grid"></div>
+    </div>
   </div>
 
   <!-- 관리 -->
@@ -1947,39 +2014,6 @@ var LoadImg=(function(){
         <span class="lt">구매목록 나눠 그리기</span>
         <div class="ld">구매목록을 100개씩 그리고, 아래로 내리면 다음 100개를 자동으로 이어 그림<br><b class="pro">장점</b> 상품이 많을 때 수정·검색할 때마다 생기는 렉이 줄어듦 (특히 휴대폰)<br><b class="con">단점</b> 아직 안 그린 아래쪽 상품은 브라우저 찾기(Ctrl+F)에 안 잡힘 · 끝까지 내리기 전엔 스크롤바 길이가 짧게 보임 (합계·통계·전체 선택은 목록 전체 기준 그대로)</div>
         <div class="lstyle-tog"><button type="button" data-lite="liteList:1" onclick="setLite('liteList',true)">ON</button><button type="button" data-lite="liteList:0" onclick="setLite('liteList',false)">OFF</button></div>
-      </div>
-    </div>
-    <div class="manage-grid" style="grid-template-columns:1fr 1fr 1fr;">
-      <!-- 캐릭터명 관리 -->
-      <div class="manage-section">
-        <div class="manage-section-title">
-          캐릭터명 관리
-          <span style="font-size:11px;color:var(--text2);font-weight:400;" id="char-count"></span>
-        </div>
-        <div class="manage-list" id="char-list"></div>
-        <div class="manage-add-row">
-          <input type="text" id="new-char-input" placeholder="새 캐릭터명 입력..." onkeydown="if(event.key==='Enter')addCharFromManage()">
-          <button class="btn primary" onclick="addCharFromManage()">추가</button>
-        </div>
-      </div>
-      <!-- 상호명 관리 -->
-      <div class="manage-section">
-        <div class="manage-section-title">
-          상호명 관리
-          <span style="font-size:11px;color:var(--text2);font-weight:400;" id="maker-count"></span>
-        </div>
-        <div class="manage-list" id="maker-list"></div>
-        <div class="manage-add-row">
-          <input type="text" id="new-maker-input" placeholder="새 상호명 입력..." onkeydown="if(event.key==='Enter')addMakerFromManage()">
-          <button class="btn primary" onclick="addMakerFromManage()">추가</button>
-        </div>
-      </div>
-      <!-- 피규어 유형 현황 -->
-      <div class="manage-section">
-        <div class="manage-section-title">
-          데이터 현황
-        </div>
-        <div id="manage-stats" style="display:flex;flex-direction:column;gap:8px;"></div>
       </div>
     </div>
     <!-- 구글 드라이브 동기화 -->
@@ -4182,7 +4216,7 @@ function openAddModal(editId){
   // 모바일에서 4단계 안으로 옮겨둔 메모·사진 패널을 내용 재작성 전에 원래 자리로 되돌림(안 하면 함께 지워짐)
   {const sd=document.getElementById('am-memo-side'),wr=document.getElementById('am-modal-wrap');if(sd&&wr&&sd.parentElement!==wr)wr.appendChild(sd);}
   const isEdit=editId!=null;const ex=isEdit?orders.find(o=>o.id===editId):null;
-  document.getElementById('add-modal-title').textContent=isEdit?'피규어 수정':'피규어 추가';{const db=document.getElementById('am-dup-btn');if(db)db.style.display=isEdit?'':'none';}
+  document.getElementById('add-modal-title').textContent=isEdit?'피규어 수정':'피규어 추가';document.getElementById('am-fav').innerHTML=isEdit?favBtn('order',editId,'in'):'';{const db=document.getElementById('am-dup-btn');if(db)db.style.display=isEdit?'':'none';}
   const defPt=ex?.purchaseType||'예약구매',defFt=ex?.figType||'PVC피규어',defGrp=ex?.groupId||'',defPdate=ex?.paymentDate||'';
   const existingGroups=[...new Set(orders.map(o=>o.groupId).filter(Boolean))];
   const storeOpts=stores.map(s=>`<option value="${s.name}">${s.name}</option>`).join('');
@@ -5200,6 +5234,7 @@ function pcDelCard(issId,cardId){
 }
 // ── 패치노트 (최신순, 짧게) ──
 const PATCH_NOTES=[
+  ['26.12.31',['즐겨찾기(별) 추가: 구매목록·카드보기·위시·방출·잔금·결산·통계·수정 창 · 상단 ★ 버튼으로 즐겨찾기만 보기','한화가 빈 (임시) 금액 상품도 운송장이 있으면 배송중으로 전환 · 수정 창 운송장 칸도 입력 가능','새 상품 추가 때 스케일·결제칸 외화·묶음 글자가 저장되지 않던 문제 수정','구매처 탭 → 이름등록 탭 (캐릭터명 / 상호명 / 구매처)','통계: 데이터 현황을 설정에서 옮기고 구매 히스토리를 작은 썸네일 5개로 축소 (배송완료일 → 없으면 최종 결제일 순)','카드보기: (임시)는 금액 아래 줄에 표시','방출 탭: 판매가 총액의 수수료·배송 / 실수령은 마우스를 올리면 표시','카드보기: 썸네일을 누르면 상세 설정(수정 창) 열기','위시 썸네일 보기: 3·4·5열에 맞춰 글씨 크기와 줄 수 조절']],
   ['26.12.29',['위시·방출 탭 맨 위 요약 칸 글씨 확대','카드 전월 실적 조건을 채우면 다음 달 혜택이 자동으로 켜짐 (사용액은 수수료 포함 · 직접 켜거나 끈 달은 그대로) · 카드 탭과 카드 마법사에 전월 실적 달성/부족 금액 표시','로딩 화면: 캐릭터를 체크박스로 여러 개 골라 무작위 등장 · LOADING... 글자 추가 · 그림 크기 축소 · 여는 데 오래 걸리는 탭과 구글 드라이브 불러오기 때만 표시','구글 로그인(1시간)이 만료되면 화면 가운데에 로그인 연장 버튼 표시 (기존 빨간 미저장 알림 대체)','결제일과 외화만 있고 한화가 빈 결제는 환율로 어림한 원화를 (임시)로 표시 — 수정 창·구매목록·카드보기·금액 상세·보류 알림 (저장되지 않고 통계·카드 실적에는 안 들어감)']],
   ['26.12.27',['설정에 로딩 이미지 추가: gif·영상을 등록하면 앱을 여는 동안 전체 화면으로, 드라이브 동기화·사진 업로드 중에는 작게 표시 (ON/OFF, 최소 표시 시간, 미리보기, 삭제 · 기기마다 따로 등록)','로딩 이미지에서 캐릭터 40종을 이름으로 골라 쓸 수 있음 (소속별 목록, 내 파일과 바꿔 쓰기 가능)','로딩 화면이 뒤를 가리지 않고 투명하게 표시 (설정에서 배경 투명도 0~100% 조절) · 드라이브 동기화 중에는 로딩 이미지를 띄우지 않음 (상단 구름 표시와 중복)']],
   ['26.12.21',['카드 탭: 사용금액을 수수료 포함 금액으로 (카드 할인 적용 전)','카드 탭: 맨 위에 해당 월 카드 사용금액 합계 추가 (◀ ▶ 로 달 이동)','카드 탭: 카드별·카드사별 사용금액 글씨를 키우고 다크/화이트 테마에 맞는 색으로']],
@@ -5246,13 +5281,32 @@ function togglePatchNotes(e){
   p.classList.add('show');btn.classList.add('on');
 }
 document.addEventListener('click',()=>{const p=document.getElementById('patch-pop');if(p&&p.classList.contains('show')){p.classList.remove('show');const b=document.getElementById('patch-btn');if(b)b.classList.remove('on');}});
+// ── 즐겨찾기 ────────────────────────────────────────────────
+// o.fav=true 로 저장. 방출 항목은 연결된 구매 상품의 별을 같이 씀
+let _favOnly=false;
+function favObj(kind,id){return (kind==='wish'?wishes:kind==='sell'?sells:orders).find(i=>i.id===id);}
+function favKeyOfSell(s){return s.fromOrder&&orders.some(o=>o.id===s.fromOrder)?['order',s.fromOrder]:['sell',s.id];}
+function favOf(kind,id){const o=favObj(kind,id);return !!(o&&o.fav);}
+function favBtn(kind,id,cls){const on=favOf(kind,id);return `<button type="button" class="fav-star${cls?' '+cls:''}${on?' on':''}" data-fav="${kind}:${id}" onpointerdown="event.stopPropagation()" onmousedown="event.stopPropagation()" onclick="favToggle(event,'${kind}',${id})" title="즐겨찾기" aria-label="즐겨찾기" aria-pressed="${on}">${on?'★':'☆'}</button>`;}
+function favMark(kind,o){return `<span class="fav-mk${o.fav?' on':''}" data-fav="${kind}:${o.id}">★</span>`;}
+function favToggle(e,kind,id){
+  if(e){e.stopPropagation();e.preventDefault();}hideImgPop();
+  const o=favObj(kind,id);if(!o)return;
+  if(o.fav)delete o.fav;else o.fav=true;
+  const on=!!o.fav;
+  document.querySelectorAll('[data-fav="'+kind+':'+id+'"]').forEach(b=>{b.classList.toggle('on',on);if(b.tagName==='BUTTON'){b.textContent=on?'★':'☆';b.setAttribute('aria-pressed',on);}});
+  autoSave();favSync();if(_favOnly)favRender();
+}
+function favSync(){const b=document.getElementById('fav-toggle');if(!b)return;b.classList.toggle('on',_favOnly);b.innerHTML='★ <b>'+(_favOnly?'ON':'OFF')+'</b>';}
+function favRender(){renderOrder();renderCards();renderWish();renderSell();}
+function favFilter(v){_favOnly=!!v;favSync();favRender();}
 // ── 배송중 ──────────────────────────────────────────────────
 // 결제가 끝난 상태(전액결제·잔금결제·중고구매)여야 운송장 입력·배송중 전환 가능
 function isPaidForShip(o){
   const c=o.costs||{};
   if(o.purchaseType==='중고거래')return true;
-  if(o.purchaseType==='전액구매')return (Number(c.fullPayment)||0)>0;
-  return (Number(c.balance)||0)>0;
+  const f=o.purchaseType==='전액구매'?'fullPayment':'balance';
+  return (Number(c[f])||0)>0||holdFieldsOf(o).some(h=>h.f===f);   // 결제일·외화만 있고 한화가 빈 (임시) 금액도 결제한 것으로 봄
 }
 function hasTracking(o){return !!((o.trackNo&&String(o.trackNo).trim())||(o.trackNoIntl&&String(o.trackNoIntl).trim()));}
 function isShipping(o){return !!o&&o.deliveryState==='shipping'&&!o.released;}
@@ -5310,7 +5364,7 @@ function renderShipRow(){
     const t=((o.charName||'')+(o.maker?' · '+o.maker:'')+(o.trackNo?' · '+o.trackNo:'')+(o.trackNoIntl?' · 해외 '+o.trackNoIntl:'')).replace(/"/g,'&quot;');
     const inner=o.imageUrl?`<img referrerpolicy="no-referrer" src="${o.imageUrl}" style="width:100%;height:100%;display:block;${focusCss(o)}">`
       :`<span style="font-size:11px;font-weight:700;color:var(--text);padding:2px;text-align:center;line-height:1.1;">${(o.charName||'?').slice(0,4)}</span>`;
-    return `<div class="ship-th ship-glow" title="${t}" onclick="scrollToOrder(${o.id})">${inner}</div>`;
+    return `<div class="ship-th ship-glow" title="${t}" onclick="scrollToOrder(${o.id})">${inner}${favMark('order',o)}</div>`;
   }).join('');
   requestAnimationFrame(()=>{if(typeof syncTrayPos==='function')syncTrayPos();});
 }
@@ -5319,8 +5373,8 @@ function amPaidNow(){
   const pt=document.getElementById('am-pt')?.value||'';
   const v=id=>Number((document.getElementById(id)||{}).value)||0;
   if(pt==='중고거래')return true;
-  if(pt==='전액구매')return v('cf-full')>0;
-  return v('cf-balance')>0;
+  const f=pt==='전액구매'?'fullPayment':'balance';
+  return v(pt==='전액구매'?'cf-full':'cf-balance')>0||amLiveFields().some(x=>x.f===f&&x.lp>0&&!!x.date&&!isKRW(x.cur||'¥(위안)'));
 }
 function amTrackSync(){
   const ok=amPaidNow();
@@ -5586,6 +5640,7 @@ function pcSoloLabel(so){const o=orders.find(x=>x.id===so.id);return (o?(o.charN
 function amEstSync(){
   amLiveFields().forEach(r=>{const el=amAmtEl(r.f);if(!el)return;const cur=r.cur||'¥(위안)',on=!(r.amt>0)&&r.lp>0&&!!r.date&&!isKRW(cur);
     el.classList.toggle('am-est',on);el.classList.toggle('am-est-l',on&&holdEstKrw(r.lp,cur)>=100000);el.placeholder=on?holdEstKrw(r.lp,cur).toLocaleString('ko-KR')+' (임시)':'0';});
+  amTrackSync();
 }
 ['input','change','focusout'].forEach(ev=>document.addEventListener(ev,e=>{if(e.target.closest&&e.target.closest('#am-costs'))setTimeout(amEstSync,0);}));
 function amInjectCardBtns(){
@@ -5992,7 +6047,8 @@ function dupRun(){
   setTimeout(()=>openAddModal(n.id),150);
   showToast(`복제했어요 — 복제본을 열었어요${plan.length?' (카드 혜택은 한도에 맞춰 다시 계산)':''}`,'success');
 }
-function closeAddModal(){document.getElementById('add-modal').classList.remove('show');const s=document.getElementById('am-fx-side');if(s){s.style.display='none';s.innerHTML='';}const m=document.getElementById('am-memo-side');if(m){m.style.display='none';m.innerHTML='';}}
+function closeAddModal(){document.getElementById('add-modal').classList.remove('show');const s=document.getElementById('am-fx-side');if(s){s.style.display='none';s.innerHTML='';}const m=document.getElementById('am-memo-side');if(m){m.style.display='none';m.innerHTML='';}
+  if(document.getElementById('panel-cards').classList.contains('active'))setTimeout(renderCards,0);}   // 카드보기에서 열었으면 바뀐 내용 바로 반영
 
 function submitAdd(editId){
   const pt=document.getElementById('am-pt').value;
@@ -6057,7 +6113,7 @@ function submitAdd(editId){
       // 입력칸이 화면에 있으면 그 값이 곧 결과 — 비웠으면 삭제된 것
       const v=lpEl.value.trim();
       if(v&&Number(v)){
-        const savedCur=(existingLp[f]?.currency)||lpCurMain;
+        const savedCur=(existingLp[f]?.currency)||(editId==null&&lpEl.parentElement.querySelector('select')?.value)||lpCurMain;
         newLocalPrices[f]={currency:savedCur,amount:Number(v)};
       }
     } else if(existingLp[f]?.amount){
@@ -6119,7 +6175,7 @@ function submitAdd(editId){
         _savedO=o;
       }
     } else {
-      const newOrder={trackCourier,trackNo,trackCourierIntl,trackNoIntl,...(cgroupId?{cgroupId}:{}),id:nO++,purchaseType:pt,figType,charName:finalName,subName,maker,date,paymentDate,releaseDate,groupId,storeName,costs,coupons,points,localPrice,memo,deliveryState:'none',released:false,deliveredDate:'',releasedDate:'',imageUrl:imgUrl,costDates:newCostDates,groupCoupon:null};
+      const newOrder={trackCourier,trackNo,trackCourierIntl,trackNoIntl,...(cgroupId?{cgroupId}:{}),id:nO++,purchaseType:pt,figType,charName:finalName,subName,maker,date,paymentDate,releaseDate,groupId,storeName,costs,coupons,points,localPrice,memo,deliveryState:'none',released:false,deliveredDate:'',releasedDate:'',imageUrl:imgUrl,costDates:newCostDates,groupCoupon:null,scale,costGroups:newCostGroups,localPrices:newLocalPrices};
       newOrder.paymentDate=autoPayDate(newCostDates,costs)||paymentDate;
       {const ff={};EXTRA_FIELDS.forEach(f=>{if(_amFee[f])ff[f]=true;});if(Object.keys(ff).length)newOrder.feeFields=ff;}
       if(Object.keys(fxCalcSave).length)newOrder.fxCalc=fxCalcSave;
@@ -6321,7 +6377,7 @@ function tabGo(t,el){
   let k=0;const start=()=>{if(k++)return;if(n!==_tabSeq){done();return;}go(done);};   // 로딩 화면이 그려진 다음 시작 · 그사이 다른 탭을 누르면 취소
   requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(start,0)));setTimeout(start,200);
 }
-function switchTab(t,el){document.querySelectorAll('.tab').forEach(e=>e.classList.remove('active'));document.querySelectorAll('.panel').forEach(e=>e.classList.remove('active'));el.classList.add('active');document.getElementById('panel-'+t).classList.add('active');window.scrollTo(0,0);if(t==='manage'){renderManage();syncThemeUI();}if(t==='paycard')renderPayCards();if(t==='stats')renderStats();if(t==='ranking')renderRanking();if(t==='expbal')renderExpBalTab();if(t==='bundle')renderBundle();if(t==='cards')renderCards();if(t==='order')wBrkFit();}
+function switchTab(t,el){document.querySelectorAll('.tab').forEach(e=>e.classList.remove('active'));document.querySelectorAll('.panel').forEach(e=>e.classList.remove('active'));el.classList.add('active');document.getElementById('panel-'+t).classList.add('active');window.scrollTo(0,0);if(t==='manage'){renderManage();syncThemeUI();}if(t==='store'){nmSync();renderStore();renderManage();}if(t==='paycard')renderPayCards();if(t==='stats')renderStats();if(t==='ranking')renderRanking();if(t==='expbal')renderExpBalTab();if(t==='bundle')renderBundle();if(t==='cards')renderCards();if(t==='order')wBrkFit();}
 function toggleRow(id){openRows[id]=!openRows[id];renderOrder();}
 
 // ── 강화 검색: 일반 / 금액 / 날짜 + 기간, 칩으로 중복 검색 ──
@@ -6497,6 +6553,7 @@ document.addEventListener('click',e=>{const p=document.getElementById('sq-range-
 function getSorted(){
 
   let data=orders.filter(o=>{
+    if(_favOnly&&!o.fav)return false;
     if(!sqMatch(o))return false;
     const fmatch=(val,f)=>!f||(f==='(미지정)'?!val:val===f);
     if(!fmatch(o.scale,colFilters.scale))return false;
@@ -7668,6 +7725,7 @@ function renderCards(){
   const releasedFilter=document.getElementById('cf-released')?.value||'';
   const scaleFilter=document.getElementById('cf-scale-card')?.value||'';
   let data=orders.filter(o=>{
+    if(_favOnly&&!o.fav)return false;
     if(figFilter&&o.figType!==figFilter)return false;
     if(statusFilter&&calcStatus(o)!==statusFilter)return false;
     if(releasedFilter==='yes'&&!o.released)return false;
@@ -7716,7 +7774,7 @@ function renderCards(){
       return`<div class="card-item" data-order-id="${o.id}" data-gdrag="card:${o.id}" style="cursor:pointer;display:flex;flex-direction:column;transition:transform .15s;"
         onmouseenter="this.style.transform='translateY(-3px)'" onmouseleave="this.style.transform=''"
         onclick="switchTab('order',document.querySelector('.tab'));scrollToOrder(${o.id})">
-        <div class="${isShipping(o)?'ship-glow':isDlvDone(o)?'dlv-dot':''}" style="width:100%;aspect-ratio:1/1;background:var(--surface2);position:relative;overflow:hidden;border-radius:var(--r);border:1px solid var(--border);">
+        <div class="${isShipping(o)?'ship-glow':isDlvDone(o)?'dlv-dot':''}" onclick="event.stopPropagation();openAddModal(${o.id})" title="클릭하면 상세 설정" style="width:100%;aspect-ratio:1/1;background:var(--surface2);position:relative;overflow:hidden;border-radius:var(--r);border:1px solid var(--border);">${favBtn('order',o.id)}
           ${o.imageUrl
             ?`<img referrerpolicy="no-referrer" src="${o.imageUrl}" style="width:100%;height:100%;${focusCss(o)}" onerror="this.style.display='none'">`
             :imgPending(o)
@@ -7743,7 +7801,7 @@ function renderCards(){
       onmouseleave="this.style.transform='';this.style.boxShadow=''"
       onclick="switchTab('order',document.querySelector('.tab'));scrollToOrder(${o.id})">
       <!-- 사진 (세로 긴 직사각형) -->
-      <div class="${isShipping(o)?'ship-glow':isDlvDone(o)?'dlv-dot'+(_cardShow?' dlv-up':''):''}" style="width:100%;aspect-ratio:3/4;background:var(--surface2);position:relative;overflow:hidden;">
+      <div class="${isShipping(o)?'ship-glow':isDlvDone(o)?'dlv-dot'+(_cardShow?' dlv-up':''):''}" onclick="event.stopPropagation();openAddModal(${o.id})" title="클릭하면 상세 설정" style="width:100%;aspect-ratio:3/4;background:var(--surface2);position:relative;overflow:hidden;">${favBtn('order',o.id,_cardShow?'lg dn':'lg')}
         ${o.imageUrl
           ?`<img referrerpolicy="no-referrer" src="${o.imageUrl}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none'">`
           :imgPending(o)
@@ -7783,7 +7841,7 @@ function renderCards(){
 const GS={
   wish:{list:()=>wishGroups,set:v=>{wishGroups=v;},items:()=>wishes,field:'groupId',render:()=>renderWish(),open:id=>openWishEdit(id),panel:'panel-wish',
         price:w=>Number(w.price)||0,name:w=>w.charName||'',sub:w=>w.maker||''},
-  card:{list:()=>cardGroups,set:v=>{cardGroups=v;},items:()=>orders,field:'cgroupId',render:()=>{renderCards();amGroupSync();},open:id=>{switchTab('order',document.querySelector('.tab'));scrollToOrder(id);},panel:'panel-cards',
+  card:{list:()=>cardGroups,set:v=>{cardGroups=v;},items:()=>orders,field:'cgroupId',render:()=>{renderCards();amGroupSync();},open:id=>openAddModal(id),panel:'panel-cards',
         price:o=>totalCost(o),name:o=>o.charName||'',sub:o=>o.maker||''}
 };
 const _gView={wish:false,card:false};
@@ -7821,7 +7879,7 @@ function gThumb(kind,it){
   const inner=it.imageUrl
     ?`<img referrerpolicy="no-referrer" src="${it.imageUrl}" style="${focusCss(it)}" onerror="this.style.display='none'">`
     :`<div class="wg-ph" style="font-size:${Math.max(9,Math.round(s/6))}px;">${S.name(it).slice(0,s<50?2:6)||'?'}</div>`;
-  return `<div class="wg-th${kind==='card'&&isShipping(it)?' ship-glow':kind==='card'&&isDlvDone(it)?' dlv-dot':''}${it.released?' rel-dim':''}" data-gdrag="${kind}:${it.id}" style="width:${s}px;height:${s}px;" title="${t}" onclick="GS['${kind}'].open(${it.id})">${inner}</div>`;
+  return `<div class="wg-th${kind==='card'&&isShipping(it)?' ship-glow':kind==='card'&&isDlvDone(it)?' dlv-dot':''}${it.released?' rel-dim':''}" data-gdrag="${kind}:${it.id}" style="width:${s}px;height:${s}px;" title="${t}" onclick="GS['${kind}'].open(${it.id})">${inner}${favMark(kind==='wish'?'wish':'order',it)}</div>`;
 }
 function gRenderView(kind,data,el){
   if(!el)return;
@@ -7974,7 +8032,7 @@ function amNewGroup(){gOpenEditor('card',null,null,g=>{const s=document.getEleme
 })();
 function renderWish(){
   const q=(document.getElementById('search-wish').value||'').toLowerCase();
-  const data=wishes.filter(i=>(!q||(i.charName+i.maker).toLowerCase().includes(q)));
+  const data=wishes.filter(i=>(!_favOnly||i.fav)&&(!q||(i.charName+i.maker).toLowerCase().includes(q)));
   renderWishStats();
   // 예상가격 없는 항목은 항상 최상단
   data.sort((a,b)=>{
@@ -8186,23 +8244,24 @@ function renderWishCards(data){
   if(!el)return;
   if(!data.length){el.innerHTML='<div style="grid-column:1/-1;text-align:center;color:var(--text2);font-size:13px;padding:24px;">위시 항목이 없습니다</div>';return;}
   const MONO="font-family:'Space Mono',monospace;";
-  const TS={5:96,4:144,3:192}[_wishCols]||96;   // 열이 적을수록 썸네일 크게 (3열 = 2배)
+  // 열이 적을수록 썸네일(3열 = 2배)과 글씨를 함께 크게 · 휴대폰은 늘 2열이라 따로(wc-m)
+  const wc=window.matchMedia('(max-width:760px)').matches?'m':_wishCols,TS={5:96,4:144,3:192,m:56}[wc]||96;el.className='wc-'+wc;
   el.innerHTML=data.map(w=>{
     const thumb=w.imageUrl
       ? figThumb(w,TS,6)
       : `<span onclick="event.stopPropagation();openImgUrlModal(${w.id},'wish')" style="display:inline-block;width:${TS}px;height:${TS}px;border-radius:6px;background:var(--surface);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:34px;cursor:pointer;">🎁</span>`;
     const tc=FIG_COL[w.figType]||'var(--text2)';
-    return`<div data-gdrag="wish:${w.id}" style="position:relative;display:flex;gap:11px;padding:10px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);cursor:pointer;align-items:center;min-width:0;"
+    return`<div data-gdrag="wish:${w.id}" style="position:relative;display:flex;gap:11px;padding:10px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);cursor:pointer;align-items:stretch;min-width:0;"
         onclick="openWishEdit(${w.id})">
       <button class="del-btn" onclick="event.stopPropagation();if(confirm('위시리스트에서 삭제할까요?')){wishes=wishes.filter(i=>i.id!==${w.id});renderWish();autoSave();}" style="position:absolute;top:4px;right:4px;z-index:2;">✕</button>
-      ${thumb}
-      <div style="flex:1;min-width:0;">
-        <div style="font-size:11px;font-weight:700;color:${tc};margin-bottom:2px;">${FIG_SHORT[w.figType]||w.figType||''}</div>
-        <div style="font-size:15px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3;">${w.charName||'-'}</div>
-        <div style="font-size:12px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3;">${w.maker||'-'}</div>
-        <div style="font-size:12px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3;margin-bottom:6px;">${w.memo||''}</div>
-        <div style="padding-top:5px;border-top:1px solid var(--border);text-align:right;">
-          <span style="${MONO}font-size:14px;font-weight:700;color:var(--text);">${w.price?'￦ '+Number(w.price).toLocaleString('ko-KR'):'-'}</span>
+      <span style="position:relative;flex-shrink:0;align-self:flex-start;line-height:0;">${thumb}${favBtn('wish',w.id)}</span>
+      <div class="wc-tx">
+        <div class="wc-ty" style="color:${tc};">${FIG_SHORT[w.figType]||w.figType||''}</div>
+        <div class="wc-nm">${w.charName||'-'}</div>
+        <div class="wc-mk">${w.maker||'-'}</div>
+        <div class="wc-mm">${w.memo||''}</div>
+        <div class="wc-pr">
+          <span style="${MONO}">${w.price?'￦ '+Number(w.price).toLocaleString('ko-KR'):'-'}</span>
         </div>
       </div>
     </div>`;
@@ -8326,7 +8385,7 @@ function addWish(){wishes.unshift({id:nW++,maker:'',charName:'',figType:'PVC피�
 
 function renderSell(){
   const q=(document.getElementById('search-sell').value||'').toLowerCase();
-  const data=sells.filter(i=>(!q||(i.name+i.shop).toLowerCase().includes(q)));
+  const data=sells.filter(i=>(!_favOnly||favOf(...favKeyOfSell(i)))&&(!q||(i.name+i.shop).toLowerCase().includes(q)));
   const buyTotal=sells.reduce((a,b)=>{const bl=b.fromOrder?totalCost(orders.find(o=>o.id===b.fromOrder)||{}):Number(b.buy)||0;return a+bl;},0);
   const sellTotal=sells.reduce((a,b)=>a+(Number(b.sell)||0),0);
   const costTotal=sells.reduce((a,b)=>a+sellCostOf(b),0);
@@ -8339,7 +8398,7 @@ function renderSell(){
     <div class="stat-card"><div class="stat-label">판매 항목</div><div class="stat-value">${sells.length}</div></div>
     <div class="stat-card"><div class="stat-label">총 손익</div><div class="stat-value mono ${tp>=0?'sv-g':'sv-r'}" style="font-size:14px;">${tp>=0?'+':'- '}￦${Math.abs(tp).toLocaleString('ko-KR')}</div></div>
     <div class="stat-card"><div class="stat-label">구매가 총액</div><div class="stat-value mono" style="font-size:14px;">￦${buyTotal.toLocaleString('ko-KR')}</div></div>
-    <div class="stat-card"><div class="stat-label">판매가 총액</div><div class="stat-value mono" style="font-size:14px;">￦${sellTotal.toLocaleString('ko-KR')}</div>${costTotal?`<div style="font-size:11px;color:var(--text3);margin-top:2px;" class="mono">수수료·배송 ${costTotal>0?'−':'+'}￦${Math.abs(costTotal).toLocaleString('ko-KR')} · 실수령 ￦${(sellTotal-costTotal).toLocaleString('ko-KR')}</div>`:''}</div>
+    <div class="stat-card${costTotal?' has-tip':''}"><div class="stat-label">판매가 총액</div><div class="stat-value mono" style="font-size:14px;">￦${sellTotal.toLocaleString('ko-KR')}</div>${costTotal?`<div class="stat-tip mono">수수료·배송 ${costTotal>0?'−':'+'}￦${Math.abs(costTotal).toLocaleString('ko-KR')}<br>실수령 ￦${(sellTotal-costTotal).toLocaleString('ko-KR')}</div>`:''}</div>
   `;
   // 정렬 (기본: 최근 판매순)
   sellSortData(data);
@@ -8377,7 +8436,7 @@ function renderSell(){
       <td class="mono" style="text-align:center;font-size:13px;cursor:text;" onclick="const ss=sells.find(i=>i.id===${s.id});const v=prompt('방출일자 (YY-MM-DD)',ss.date||'');if(v!==null){const d=autoDate(v.trim())||v.trim();ss.date=d;if(ss.fromOrder!=null){const oo=orders.find(i=>i.id===ss.fromOrder);if(oo)oo.releasedDate=d;}renderSell();renderOrder();autoSave();}">${s.date||'<span style="color:var(--text3)">-</span>'}</td>
       <td style="max-width:120px;white-space:nowrap;overflow:hidden;"><input type="text" value="${s.shop||''}" onchange="sells.find(i=>i.id===${s.id}).shop=this.value;autoSave()" placeholder="판매처" style="width:100%;min-width:0;box-sizing:border-box;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;"></td>
       <td style="color:var(--text2);max-width:100px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${s.maker||'-'}</td>
-      <td style="cursor:pointer;color:var(--accent);max-width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" onclick="goToCard(${s.fromOrder})">${s.name||'-'}</td>
+      <td style="cursor:pointer;color:var(--accent);max-width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" onclick="goToCard(${s.fromOrder})">${favBtn(...favKeyOfSell(s),'in')}${s.name||'-'}</td>
       <td class="mono" style="text-align:right;color:var(--text2);">${buyLive?buyLive.toLocaleString('ko-KR')+'₩':'-'}</td>
       <td class="mono" style="text-align:right;" onclick="editSellNum(this,${s.id},'sell')">${s.sell?(Number(s.sell)||0).toLocaleString('ko-KR')+'₩':'-'}</td>
       ${sellFeeCell(s)}
@@ -8428,7 +8487,7 @@ function renderSellCards(data){
     const fz=n=>Math.round(n*(_sellCols===2?1.4:1))+'px';   // 2열 = 글씨 1.4배
     return _hd+`<div style="display:flex;gap:11px;padding:10px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);cursor:pointer;align-items:center;min-width:0;"
         onclick="${s.fromOrder?`openAddModal(${s.fromOrder})`:''}">
-      ${thumb}
+      <span style="position:relative;flex-shrink:0;line-height:0;">${thumb}${favBtn(...favKeyOfSell(s))}</span>
       <div style="flex:1;min-width:0;">
         <div style="font-size:${fz(15)};font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3;">${s.name||'-'}</div>
         <div style="font-size:${fz(12)};color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3;margin-bottom:6px;">${s.maker||'-'}</div>
@@ -8516,6 +8575,7 @@ function sellShopHeader(list,s,i,asRow){
     :`<div style="grid-column:1/-1;display:flex;align-items:center;padding:8px 4px 2px;font-size:13px;border-bottom:1px solid var(--border2);${i>0?'margin-top:8px;':''}">${inner}</div>`;
 }
 function goToCard(orderId){
+  if(_favOnly&&!favOf('order',orderId))favFilter(false);
   const tabEl=document.querySelector('.tab[onclick*="cards"]');
   if(tabEl) switchTab('cards', tabEl);
   else renderCards();
@@ -8547,10 +8607,23 @@ function deleteSellItem(sellId){
 
 function addSell(){sells.push({id:nS++,shop:'',name:'',maker:'',buy:0,sell:0,memo:'',date:''});renderSell();autoSave();}
 
+let _nmTab='char';try{const v=localStorage.getItem('nmTab');if(['char','maker','store'].includes(v))_nmTab=v;}catch(e){}
+function nmSync(){
+  document.querySelectorAll('#nm-tabs [data-nm]').forEach(b=>b.classList.toggle('on',b.dataset.nm===_nmTab));
+  document.querySelectorAll('.nm-pane').forEach(p=>p.classList.toggle('on',p.dataset.nmp===_nmTab));
+}
+function nmGo(t){_nmTab=t;try{localStorage.setItem('nmTab',t);}catch(e){}document.getElementById('search-store').value='';nmSync();renderStore();nmFilter();}
+function nmSearch(){if(_nmTab==='store')renderStore();else nmFilter();}
+function nmFilter(){
+  const q=_nmTab==='store'?'':document.getElementById('search-store').value.trim().toLowerCase();
+  document.querySelectorAll('#char-list .manage-item,#maker-list .manage-item').forEach(el=>{
+    const i=el.querySelector('input'),n=i?i.value:el.querySelector('.manage-item-name').textContent;
+    el.style.display=!q||n.toLowerCase().includes(q)?'':'none';});
+}
 function renderStore(){
   const q=(document.getElementById('search-store').value||'').toLowerCase();
   const data=stores.filter(s=>(!q||(s.name+s.note).toLowerCase().includes(q)));
-  document.getElementById('stats-store').innerHTML=`<div class="stat-card"><div class="stat-label">구매처 수</div><div class="stat-value sv-c">${stores.length}</div></div>`;
+  document.getElementById('store-count').textContent=`${stores.length}개`;
   document.getElementById('store-grid').innerHTML=data.map(s=>`
     <div class="store-card">
       <div class="store-card-name">${s.name}</div>
@@ -8845,9 +8918,7 @@ function renderManage(){
       <button class="del-btn" onclick="if(confirm('삭제?')){makers.splice(${i},1);renderManage();}">✕</button>
     </div>`).join('');
 
-  document.getElementById('manage-stats').innerHTML=`
-    <div id="mc-sel" style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px;"></div>
-    <div id="mc-chart"></div>`;
+  nmFilter();
   renderManageBars();
   renderManageChart();
   ghRenderCard();ghRenderUpCard();
@@ -8898,7 +8969,7 @@ function openMcThumbs(kind,label){
       ?`<img referrerpolicy="no-referrer" src="${o.imageUrl}" loading="lazy" decoding="async" style="position:absolute;inset:0;width:100%;height:100%;display:block;${focusCss(o)}" onerror="this.style.display='none'">`
       :`<span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:20px;">🎁</span>`;
     // padding-bottom 100% 기법으로 aspect-ratio 미지원 환경에서도 항상 정사각형 유지 (명칭 없음)
-    return `<div onclick="closeMcThumbs();openAddModal(${o.id})" title="${(o.charName||'').replace(/"/g,'')}" style="cursor:pointer;position:relative;width:100%;height:0;padding-bottom:100%;border-radius:8px;overflow:hidden;background:var(--surface2);">${th}</div>`;
+    return `<div onclick="closeMcThumbs();openAddModal(${o.id})" title="${(o.charName||'').replace(/"/g,'')}" style="cursor:pointer;position:relative;width:100%;height:0;padding-bottom:100%;border-radius:8px;overflow:hidden;background:var(--surface2);">${th}${favMark('order',o)}</div>`;
   }).join(''):'<div style="grid-column:1/-1;padding:30px;text-align:center;color:var(--text3);font-size:13px;">해당 상품이 없습니다</div>';
   ov.classList.add('show');
 }
@@ -9548,6 +9619,7 @@ function scrollToOrder(id){
   setTimeout(()=>{
     // 현재 필터링에서 해당 항목이 보이는지 확인
     const o=orders.find(i=>i.id===id);if(!o)return;
+    if(_favOnly&&!o.fav)favFilter(false);   // 즐겨찾기만 보는 중이면 풀어야 보임
     // 강조 표시를 위해 잠시 하이라이트
     ordEnsureShown(id);renderOrder();
     setTimeout(()=>{
@@ -10449,7 +10521,7 @@ function renderBundle(){
 
 // ── 통계 탭 ────────────────────────────────────────────────────
 function renderStats(){
-  renderManageBars();
+  renderManageBars();renderManageChart();
   // 연도 목록 구성
   const allYears=[...new Set(orders.map(o=>{
     const d=earliestPayDate(o);
@@ -10544,7 +10616,7 @@ function renderExpBalTab(){
       const rel=o.date?('발매 '+o.date):'';
       return`<div style="background:var(--surface2);border:1px solid var(--yborder);border-radius:var(--r);overflow:hidden;cursor:pointer;display:flex;" onclick="switchTab('order',document.querySelector('.tab'));scrollToOrder(${o.id})">
         <!-- 사진: 카드 높이 꽉 채우는 정사각형 -->
-        <div style="flex-shrink:0;width:80px;min-height:80px;position:relative;overflow:hidden;align-self:stretch;">
+        <div style="flex-shrink:0;width:80px;min-height:80px;position:relative;overflow:hidden;align-self:stretch;">${favBtn('order',o.id)}
           ${o.imageUrl
             ?`<img referrerpolicy="no-referrer" src="${o.imageUrl}" style="position:absolute;inset:0;width:100%;height:100%;${focusCss(o)}" onerror="this.style.display='none'">`
             :`<div style="position:absolute;inset:0;background:var(--surface);display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--border);">🎁</div>`}
@@ -10703,7 +10775,6 @@ function renderPeriodDetail(d){
 let _historyIdx=0;
 let _expbalSort='date'; // 'amount'|'date'|'release'|'name'
 let _expbalAsc=true;
-const HISTORY_VISIBLE=3;
 
 
 function showSubNamePop(e, el){
@@ -10854,6 +10925,7 @@ function renderRanking(){
           <div style="width:100%;aspect-ratio:3/4;background:var(--surface2);overflow:hidden;">
             ${o.imageUrl?`<img referrerpolicy="no-referrer" src="${o.imageUrl}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none'">`:`<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:38px;color:var(--border);">🎁</div>`}
           </div>
+          <span style="position:absolute;top:0;right:32px;">${favBtn('order',o.id)}</span>
           <span style="position:absolute;top:5px;left:5px;font-size:19px;">${medal[i]}</span>
         </div>
         <div style="padding:8px;">
@@ -11326,45 +11398,30 @@ function renderPayCalendar(){
   body.style.minHeight=(_calAmtOnly?604:890)+'px';
 }
 
-function renderHistorySlider(){
-  const sorted=[...orders].sort((a,b)=>(latestPayDate(a)||'').localeCompare(latestPayDate(b)||''));
-  const track=document.getElementById('history-track');
-  const counter=document.getElementById('history-counter');
-  if(!track)return;
-  _historyIdx=Math.min(_historyIdx,Math.max(0,sorted.length-HISTORY_VISIBLE));
-  const centerIdx=_historyIdx+Math.floor(HISTORY_VISIBLE/2);
-  track.innerHTML=sorted.map((o,i)=>{
-    const tc=totalCost(o);
-    const st=calcStatus(o);
-    const stColor={'배송완료':'var(--green)','방출완료':'var(--red)','선행예약':'var(--orange)','정식예약':'var(--yellow)','잔금결제':'var(--accent)','전액결제':'var(--accent)','배송중':'var(--cyan)','중고구매':'var(--text2)'}[st]||'var(--text2)';
-    const isCenter=i===centerIdx;
-    const hd=latestPayDate(o);
-    return`<div style="flex:0 0 calc((100% - 24px)/3);background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;cursor:pointer;" onclick="switchTab('order',document.querySelector('.tab[onclick*=\'order\']'));scrollToOrder(${o.id})">
-      <div style="width:100%;aspect-ratio:3/4;background:var(--surface);position:relative;overflow:hidden;">
-        ${o.imageUrl?`<img referrerpolicy="no-referrer" src="${o.imageUrl}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none'">`:`<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:28px;color:var(--border);">🎁</div>`}
-        <span style="position:absolute;top:5px;right:5px;font-size:10px;background:${stColor};color:#000;padding:1px 6px;border-radius:8px;font-weight:700;">${st}</span>
-        ${isCenter&&hd?`<div style="position:absolute;top:0;left:0;right:0;display:flex;align-items:flex-start;justify-content:center;padding-top:8px;pointer-events:none;"><span style="font-size:18pt;font-weight:700;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.9);font-family:'Space Mono',monospace;background:rgba(0,0,0,.4);padding:4px 12px;border-radius:8px;white-space:nowrap;">20${hd}</span></div>`:''}
-        <!-- 왼쪽 하단: 캐릭터명/상호명/금액 -->
-        <div style="position:absolute;bottom:0;left:0;right:0;padding:6px 8px;background:linear-gradient(to top,rgba(0,0,0,.85) 0%,rgba(0,0,0,0) 100%);pointer-events:none;">
-          <div style="font-size:15px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 4px rgba(0,0,0,.8);">${o.charName||'-'}</div>
-          <div style="font-size:13px;color:rgba(255,255,255,.75);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${o.maker||''}</div>
-          <div style="font-size:15px;font-weight:700;color:var(--yellow);font-family:'Space Mono',monospace;">￦${tc.toLocaleString('ko-KR')}</div>
-        </div>
-      </div>
-
-    </div>`;
-  }).join('');
-  // 슬라이드 위치
-  const cardW=(track.parentElement.offsetWidth-24)/3+12;
-  track.parentElement.scrollLeft=_historyIdx*cardW;
-
-
+// 구매 히스토리 — 배송완료일, 없으면 최종 결제일 순 (오래된 것부터)
+function historyDate(o){
+  const n=d=>{const m=String(d||'').match(/(\d{2})-(\d{2})-(\d{2})$/);return m?m[0]:'';};
+  const dv=n(o.deliveredDate);if(dv)return {d:dv,dlv:true};
+  return {d:[n(latestPayDate(o)),...holdFieldsOf(o).map(h=>n(h.d))].sort().pop()||'',dlv:false};
 }
-
+function renderHistorySlider(){
+  const track=document.getElementById('history-track');if(!track)return;
+  const list=orders.map(o=>({o,...historyDate(o)})).sort((a,b)=>a.d.localeCompare(b.d));
+  document.getElementById('hs-count').textContent=list.length+'개';
+  track.innerHTML=list.map(({o,d,dlv})=>{
+    const t=pcEsc([o.charName||'-',o.maker,calcStatus(o),(dlv?'배송완료일 ':'최종 결제일 ')+(d||'없음')].filter(Boolean).join(' · '));
+    return `<div class="hs-it" title="${t}" onclick="switchTab('order',document.querySelector('.tab'));scrollToOrder(${o.id})">
+      <div class="hs-th">${o.imageUrl?`<img referrerpolicy="no-referrer" src="${o.imageUrl}" loading="lazy" decoding="async" style="width:100%;height:100%;display:block;${focusCss(o)}" onerror="this.style.display='none'">`:pcEsc((o.charName||'?').slice(0,6))}${favBtn('order',o.id)}</div>
+      <div class="hs-nm">${pcEsc(o.charName||'-')}</div><div class="hs-dt${dlv?' dlv':''}">${d||'-'}</div></div>`;}).join('');
+  const vp=track.parentElement;vp.scrollLeft=_historyIdx*historyStep();
+}
+function historyStep(){const c=document.getElementById('history-track').children;return c.length>1?c[1].getBoundingClientRect().left-c[0].getBoundingClientRect().left:0;}
+function historyScroll(vp){const w=historyStep();if(w)_historyIdx=Math.round(vp.scrollLeft/w);}
+// 한 칸씩 이동. 끝이라 더 못 움직이면 false (휠은 페이지 스크롤로 넘김)
 function historySlide(dir){
-  const sorted=[...orders];
-  _historyIdx=Math.max(0,Math.min(_historyIdx+dir,sorted.length-HISTORY_VISIBLE));
-  renderHistorySlider();
+  const vp=document.getElementById('history-viewport'),w=historyStep(),max=vp.scrollWidth-vp.clientWidth;
+  if(!w||(dir<0&&vp.scrollLeft<=1)||(dir>0&&vp.scrollLeft>=max-1))return false;
+  vp.scrollLeft=(Math.round(vp.scrollLeft/w)+dir)*w;return true;
 }
 
 function renderSummaryCards(data, title){
@@ -11700,7 +11757,7 @@ function imgThumbHtml(o,kind){
   const k=kind||'order';
   const _sg=(k==='order'&&isShipping(o))?' ship-glow':(k==='order'&&isDlvDone(o))?' dlv-dot':'';
   if(imgPending(o)){
-    return`<div class="fig-icon no-img${_sg}" onclick="event.stopPropagation();imgPendingClick(${o.id},'${k}')" title="드라이브 사진 — 구글 동기화 연결 후 표시됩니다" style="color:var(--yellow);border-color:var(--yborder);">${gdCloudSvg(20)}</div>`;
+    return`<div class="fig-icon no-img${_sg}" onclick="event.stopPropagation();imgPendingClick(${o.id},'${k}')" title="드라이브 사진 — 구글 동기화 연결 후 표시됩니다" style="color:var(--yellow);border-color:var(--yborder);">${gdCloudSvg(20)}${favBtn(k,o.id)}</div>`;
   }
   if(o.imageUrl){
     return`<div class="fig-icon has-img${_sg}"
@@ -11710,13 +11767,13 @@ function imgThumbHtml(o,kind){
       title="이미지 보기">
       <img referrerpolicy="no-referrer" src="${o.imageUrl}" alt="${o.charName}" style="${(k==='order'&&_listStyle==='wide')?focusCssWide(o):focusCss(o)}"
         onload="clearImgBroken(${o.id})"
-        onerror="markImgBroken(${o.id},'${k}',this)">
+        onerror="markImgBroken(${o.id},'${k}',this)">${favBtn(k,o.id)}
     </div>`;
   }
   return _sg?imgEmptyHtml(o.id,k).replace('class="fig-icon no-img"','class="fig-icon no-img'+_sg+'"'):imgEmptyHtml(o.id,k);
 }
 function imgEmptyHtml(id,kind){
-  return`<div class="fig-icon no-img" onclick="event.stopPropagation();openImgUrlModal(${id},'${kind||'order'}')" title="이미지 추가">＋</div>`;
+  return`<div class="fig-icon no-img" onclick="event.stopPropagation();openImgUrlModal(${id},'${kind||'order'}')" title="이미지 추가">＋${favBtn(kind||'order',id)}</div>`;
 }
 
 // 호버 팝업
