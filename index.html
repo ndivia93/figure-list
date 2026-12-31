@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta name="build" content="2026-12-31 03:19">
+<meta name="build" content="2027-01-01 03:35">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>피규어 구매 리스트 v125</title>
@@ -817,7 +817,6 @@ body.rel-dim-off .rel-shade{display:none;}
   #cards-grid[data-view="card"]{grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:8px !important;}
   #cards-grid[data-view="icon"]{grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:8px !important;}
   #cards-grid[data-view="card"] .card-item div[style*="position:absolute"][style*="font-size:16px"]{font-size:11px !important;padding:2px 6px !important;}
-  #cards-grid[data-view="card"] .card-item span[onclick*="openPriceModal"]{font-size:12px !important;padding:3px 10px !important;}
   #cards-grid[data-view="card"] .card-item > div:last-child div[style*="font-size:16px"]{font-size:14px !important;}
   #cards-grid[data-view="card"] .card-item > div:last-child div[style*="font-size:17px"]{font-size:13px !important;}
   #cards-grid[data-view="card"] .card-item > div:last-child{flex-direction:column;align-items:stretch !important;gap:2px !important;}
@@ -1017,14 +1016,17 @@ body.list-wide #tbody-order .wrow .fav-star{top:6px;left:6px;width:32px;height:3
 @keyframes shipPulse{0%,100%{box-shadow:0 0 0 0 rgba(78,207,207,.0),0 0 10px rgba(78,207,207,.35);}50%{box-shadow:0 0 0 1px rgba(78,207,207,.35),0 0 18px rgba(78,207,207,.6);}}
 .dlv-dot{position:relative;}
 .dlv-dot::before{content:'';position:absolute;right:4px;bottom:4px;width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 0 2px rgba(10,10,16,.75);z-index:4;pointer-events:none;}
-.dlv-dot.dlv-up::before{bottom:44px;right:9px;width:12px;height:12px;}
 .ship-glow{position:relative;animation:shipPulse 2.4s ease-in-out infinite;}
 .ship-glow::after{content:'';position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;z-index:3;
   background:conic-gradient(from var(--shipA),transparent 0deg 250deg,rgba(78,207,207,.25) 280deg,#4ecfcf 320deg,#ffffff 345deg,#4ecfcf 355deg,transparent 360deg);
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
   animation:shipSpin 2.2s linear infinite;}
 .ship-toggle{align-self:stretch;display:inline-flex;align-items:center;gap:5px;padding:0 12px;border-radius:var(--rs);border:1px solid var(--border2);background:var(--surface2);color:var(--text2);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;}
-.patch-btn{margin-left:auto;font-weight:600;}
+.patch-btn{font-weight:600;}
+.hdr-btns{display:flex;gap:8px;flex-shrink:0;}
+.hdr-btns .ship-toggle{height:34px;justify-content:center;}
+@media (max-width:760px){.hdr-btns{flex-direction:column;gap:3px;}.hdr-btns .ship-toggle{height:22px;padding:0 6px;font-size:11px;}
+  .header>div:has(>.header-title){min-width:0;flex:1 1 auto;}.header{min-height:56px;}#header-title-text{white-space:normal !important;font-size:16px;line-height:1.25;word-break:keep-all;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;}#gd-ttl{white-space:normal;width:92px;margin-left:auto;line-height:1.25;}.header>div:has(>.hdr-btns){gap:8px !important;padding-right:0 !important;flex-shrink:0;}}
 .patch-btn.on{color:var(--accent);border-color:var(--aborder);}
 #patch-pop{position:fixed;z-index:3000;width:340px;max-width:calc(100vw - 24px);max-height:70vh;overflow-y:auto;background:var(--surface);border:1px solid var(--border2);border-radius:var(--r);box-shadow:0 16px 40px rgba(0,0,0,.55);padding:12px 14px;display:none;}
 #patch-pop.show{display:block;}
@@ -1048,7 +1050,7 @@ body.list-wide #tbody-order .wrow .fav-star{top:6px;left:6px;width:32px;height:3
 #ship-drop .sd-txt{writing-mode:vertical-rl;letter-spacing:4px;font-size:15px;}
 #ship-drop.near,#ship-drop.over{opacity:1;}
 #ship-drop.over{background:#123033;border-style:solid;transform:translateY(-50%) scale(1.05);}
-@media (max-width:760px){ .ship-toggle{padding:0 8px;font-size:12px;} #fav-toggle b,#ship-toggle b{display:none;} }
+@media (max-width:760px){ .ship-toggle{padding:0 8px;font-size:12px;} #fav-toggle b{display:none;} }
 /* ── 결제카드 탭 ── */
 #pc-summary{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,.6fr) minmax(0,.6fr) minmax(0,1.5fr) minmax(0,1.5fr);gap:8px;margin-bottom:14px;}
 .pc-stat.spend{border-color:var(--aborder);}
@@ -1212,6 +1214,20 @@ td:hover>.pd-wrap.has-rel .pd-b{display:block;}
 .bmw-region{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:0 0 12px;padding:9px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface2);}
 .bmw-region>span{font-size:15px;font-weight:700;color:var(--text2);}
 .bmw-region .pc-scope button{font-size:14px;padding:5px 14px;}
+.fx-dom{margin:9px 0 3px;padding:7px 9px;border-radius:var(--rs);border:1px solid var(--gborder);background:var(--gdim);color:var(--text2);}
+.fx-dom b,.pc-domfree,.bmw-feebox.dom .t b{color:var(--green);}
+.pc-domfree{font-size:12px;font-weight:700;}
+.bmw-feebox.dom{border-color:var(--gborder);background:var(--gdim);}
+.pc-cap .t em.dom{color:var(--green);}
+.pc-cap .t em.ovs{color:var(--accent);}
+.pc-scope-row td{padding:10px 4px 2px;font-size:13px;color:var(--text3);}
+.pc-scope-row b{color:var(--text);padding-left:8px;border-left:3px solid #5b6475;}
+.pc-scope-row.ovs b{border-color:var(--accent);}
+.pc-scope-row.dom b{border-color:var(--green);}
+.pc-scope-row span{font-size:12px;margin-left:4px;}
+.pc-scope-row button{float:right;margin-top:-5px;font-family:inherit;font-size:12px;font-weight:700;padding:4px 12px;border-radius:20px;border:1px dashed var(--border2);background:transparent;color:var(--text2);cursor:pointer;}
+.pc-scope-row button:hover{color:var(--accent);border-color:var(--aborder);}
+.pc-scope-none td{font-size:12px;color:var(--text3);padding:2px 12px 6px;}
 .bmw-region small{font-size:12px;color:var(--text3);}
 .pc-tsum{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:12px;color:var(--text2);}
 .pc-tsum b{color:var(--text);}
@@ -1337,15 +1353,21 @@ body.am-linking #am-costs .cost-field{outline:1px dashed var(--accent);outline-o
   .pc-dgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
   .pc-dgrid .pc-f[style*="span 2"]{grid-column:1/-1 !important;}
   .pc-caps{grid-template-columns:minmax(0,1fr);}
-  .pc-btable,.pc-btable tbody{display:block;width:100%;}
+  .pc-btable,.pc-btable tbody{display:block;width:100%;min-width:0;}
   .pc-btable thead{display:none;}
-  .pc-btable tr{display:grid;grid-template-columns:auto minmax(0,1fr) 28px;grid-template-areas:"ty ti x" "ra ca ca" "co co co";gap:6px;background:var(--surface);border-radius:var(--rs);padding:8px;margin-bottom:8px;}
+  .pc-btable tr{display:grid;grid-template-columns:88px minmax(0,1fr) minmax(0,1fr) 28px;grid-template-areas:"ty ti ti x" "ra ra ca ca" "fe fe fe fe" "sc sc sc sc" "co co co co";gap:6px;background:var(--surface);border-radius:var(--rs);padding:8px;margin-bottom:8px;}
   .pc-btable td{padding:0;min-width:0;}
+  .pc-btable tr.pc-scope-row,.pc-btable tr.pc-scope-none{display:block;background:none;padding:4px 0;margin-bottom:4px;}
+  .pc-btable tr.pc-scope-row td,.pc-btable tr.pc-scope-none td{display:block;}
   .pc-btable td:nth-child(1){grid-area:ty;}
   .pc-btable td.ti{grid-area:ti;}
   .pc-btable td.ra{grid-area:ra;}
   .pc-btable td.ca{grid-area:ca;}
   .pc-btable td.co{grid-area:co;}
+  .pc-btable tr:not(.pc-scope-row):not(.pc-scope-none):not(.pc-tier-row) td:nth-child(5){grid-area:fe;}
+  .pc-btable tr:not(.pc-scope-row):not(.pc-scope-none):not(.pc-tier-row) td:nth-child(6){grid-area:sc;}
+  .pc-btable tr.pc-tier-row{display:block;}
+  .pc-btable tr.pc-tier-row td{display:block;}
   .pc-btable td:last-child{grid-area:x;}
   .pc-btable td.ra input::placeholder{content:'';}
 }
@@ -1445,6 +1467,10 @@ var LoadImg=(function(){
     <div class="header-title" id="header-title-text">피규어 구매 리스트</div>
   </div>
   <div style="margin-left:auto;padding-right:6px;display:flex;align-items:center;gap:12px;min-width:0;">
+    <div class="hdr-btns">
+    <button type="button" id="patch-btn" class="ship-toggle patch-btn" onclick="togglePatchNotes(event)" title="최근 변경 사항">패치노트</button>
+    <button type="button" id="fav-toggle" class="ship-toggle" onclick="favFilter(!_favOnly)" title="즐겨찾기한 항목만 보기 (구매목록·카드보기·위시·방출)">★ <b>OFF</b></button>
+    </div>
     <button id="gd-orb" class="gd-orb" onclick="gdOrbClick()" title="구글 동기화 켜기 (로그인)" aria-label="구글 동기화"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.1 9.2 4.5 4.5 0 0 0 7 18z"/></svg><i></i></button>
     <div style="text-align:right;display:flex;flex-direction:column;justify-content:center;">
       <div class="hdr-credit" style="font-size:11px;color:var(--text2);opacity:0.6;font-family:'Space Mono',monospace;white-space:nowrap;">제작 : 아지타니히후미</div>
@@ -1592,8 +1618,6 @@ var LoadImg=(function(){
     <button class="tab" onclick="tabGo('paycard',this)">카드</button>
     <button class="tab tab-gear" onclick="tabGo('manage',this)" title="관리" style="padding-left:12px;padding-right:12px;"><span>⚙</span></button>
     <div id="tabs-right" style="display:flex;gap:8px;">
-    <button type="button" id="patch-btn" class="ship-toggle patch-btn" onclick="togglePatchNotes(event)" title="최근 변경 사항">패치노트</button>
-    <button type="button" id="fav-toggle" class="ship-toggle" onclick="favFilter(!_favOnly)" title="즐겨찾기한 항목만 보기 (구매목록·카드보기·위시·방출)">★ <b>OFF</b></button>
     <button type="button" id="ship-toggle" class="ship-toggle" onclick="toggleShipView()" title="배송중인 항목을 검색창 위에 모아 보기">배송중 <b>OFF</b></button>
     <button id="collapse-btn" onclick="toggleTopSection()"
       style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text2);cursor:pointer;background:var(--surface2);border:1px solid var(--border);border-radius:var(--rs);padding:3px 10px;font-family:inherit;white-space:nowrap;transition:all .15s;"
@@ -3845,6 +3869,7 @@ function fxCalc(o){
   const A=principalKrw(payAmt,rate,div,splitA),B=brandIn?0:feeByRule(payAmt,rate,A,brand,brnd),C=feeByRule(payAmt,rate,A,cardFee,rnd,div);
   const ckA=o.checkAmt!=null?o.checkAmt:fxSettings.checkFeeAmt,ckC=o.checkCur||fxSettings.checkFeeCur;
   const ck=Number(ckA)||0;const D=ck?(ckC==='pay'?Math.floor(ck*rate):Math.floor(ck)):0;
+  if(o.dom)return {dispAmt,dispCur,payCur,payAmt,autoPay,rate,man,bk,brand,cardFee,rnd,brnd,mul:div,brandIn,splitA,ckA:ck,ckC,A,B:0,C:0,D:0,fee:0,total:A,tax:0,dom:true};   // 국내결제 = 수수료 없음
   let tax=0;
   if(fxSettings.taxOn){const usd=payAmt*rate/(fxSettings.usd||1);if(usd>150){const cu=A*(fxSettings.customsRate||0.08);tax=Math.round(cu+(A+cu)*0.1);}}
   return {dispAmt,dispCur,payCur,payAmt,autoPay,rate,man,bk,brand,cardFee,rnd,brnd,mul:div,brandIn,splitA,ckA:ck,ckC,A,B,C,D,fee:B+C+D,total:A+B+C+D,tax};
@@ -3854,7 +3879,7 @@ function amFxState(){
   const k=amFxKey();if(!k)return null;
   if(!_amFx[k])_amFx[k]={dispCur:'¥(위안)',payCur:'$(달러)',payAmt:null,manual:null};
   {const t=_amFx[k];if(t.brand==null)t.brand=fxSettings.cardBrand||'visa';if(t.cardFee==null)t.cardFee=fxSettings.cardFee!=null?fxSettings.cardFee:0.0018;if(t.checkAmt==null)t.checkAmt=Number(fxSettings.checkFeeAmt)||0;if(!t.checkCur)t.checkCur=fxSettings.checkFeeCur||'krw';}
-  const st=_amFx[k];
+  const st=_amFx[k];st.dom=!!(_bmw&&_bmw.region==='dom');   // 마법사에서 국내결제를 고른 동안만
   if(k==='bundle'){st.dispCur=(_bmw&&_bmw.cur)||st.dispCur;st.dispAmt=_bmw?bmwForeignSum():0;}
   else if(k==='local'){st.dispCur=document.getElementById('am-local-cur')?.value||st.dispCur;st.dispAmt=Number(document.getElementById('am-local-amt')?.value)||0;st.manual=_amManualFx;}
   else{const fid=PC_FIELD_ID[k]||k;const lp=document.getElementById('cf-'+fid+'-lp');const lpc=lp?lp.parentElement.querySelector('select'):null;
@@ -3924,17 +3949,17 @@ function fxPanelInner(){
       <label style="display:flex;flex-direction:column;gap:2px;font-size:10px;color:${man&&man.type==='tt'?'var(--accent)':'var(--text2)'};" title="전신환매도율(송금시)">전신환매도율
         <input class="fx-rate-input mono" type="number" step="0.01" value="${man&&man.type==='tt'?man.rate:''}" ${man&&man.type!=='tt'?'disabled':''} style="font-size:11px;padding:2px 4px;${man&&man.type==='tt'?'border-color:var(--accent);':''}" onchange="amSetManualFx('tt',this.value)"></label>
     </div>
-    ${lbl('카드 브랜드 수수료')}
+    ${r.dom?'<div class="fx-dom"><b>국내결제</b> 브랜드·해외결제·체크카드 수수료 없음</div>':`${lbl('카드 브랜드 수수료')}
     <div class="fx-btn-group">${FX_BRAND_BTNS.map(([k,l])=>`<button class="fx-btn ${r.bk===k?'active':''}" onclick="amFxSet('brand','${k}')">${l}</button>`).join('')}</div>
     ${lbl('해외결제 수수료 <span style="font-weight:400;color:var(--text3);">· 끝처리 '+feeRoundLabel(r.rnd)+(r.mul&&feeDivOf(r.mul)!==1?' · 기준 ÷'+feeDivOf(r.mul):'')+'</span>')}
     <div class="fx-btn-group">${issFeeBtns(st.feeIss!=null?st.feeIss:fxSettings.feeIss,r.cardFee,r.rnd,'amFxPickIss')}</div>
     ${lbl('체크카드 결제수수료')}
     <div style="display:flex;gap:4px;align-items:center;"><input class="fx-rate-input mono" type="number" step="0.01" value="${r.ckA||''}" placeholder="0" style="${inpS}" onchange="amFxSet('checkAmt',this.value)">
-      <select class="form-select" style="width:74px;flex-shrink:0;padding:3px 2px;font-size:11px;" onchange="amFxSet('checkCur',this.value)"><option value="krw" ${r.ckC!=='pay'?'selected':''}>￦ 원</option><option value="pay" ${r.ckC==='pay'?'selected':''}>${curSym(r.payCur)} 적용외화</option></select></div>
+      <select class="form-select" style="width:74px;flex-shrink:0;padding:3px 2px;font-size:11px;" onchange="amFxSet('checkCur',this.value)"><option value="krw" ${r.ckC!=='pay'?'selected':''}>￦ 원</option><option value="pay" ${r.ckC==='pay'?'selected':''}>${curSym(r.payCur)} 적용외화</option></select></div>`}
     <div class="fx-calc">
       <div><span>구매금액</span><b>${fmtW(r.A)}</b></div>
-      <div><span>브랜드 수수료</span><b>${fmtW(r.B)}</b></div>
-      <div><span>해외결제 수수료</span><b>${fmtW(r.C)}</b></div>
+      ${r.dom?'<div><span>수수료</span><b>없음</b></div>':`<div><span>브랜드 수수료</span><b>${fmtW(r.B)}</b></div>
+      <div><span>해외결제 수수료</span><b>${fmtW(r.C)}</b></div>`}
       ${r.D?`<div><span>체크카드 결제수수료</span><b>${fmtW(r.D)}</b></div>`:''}
       <div class="tot"><span>최종결제금액</span><b>${fmtW(r.total)}</b></div>
     </div>
@@ -4512,7 +4537,7 @@ function bmwPlanInit(card){
   if(_bmw.solo)return;const sig=card.id+'|'+bmwPayTotal()+'|'+bmwPayKeys().join(',')+'|'+bmwRegion();
   if(_bmw.feePlan&&(!_bmw.feePlanAuto||_bmw.feePlanSig===sig))return;
   const keys=bmwPayKeys();
-  if(!_bmw.feePlan){const ex=Object.fromEntries(keys.map(k=>[k,bmwExistingFee(k)]));
+  if(!_bmw.feePlan&&!_bmw.domSet){const ex=Object.fromEntries(keys.map(k=>[k,bmwExistingFee(k)]));
     if(keys.some(k=>ex[k]>0)){_bmw.feePlan=ex;_bmw.feePlanBrand=Object.fromEntries(keys.map(k=>{const {o,f}=bmwItem(k);const it=pcOrderFees(o,true).find(x=>x.field===f&&!x.auto);return [k,it&&it.brand!=null?Number(it.brand):null];}));_bmw.feePlanAuto=false;_bmw.feePlanSig=sig;return;}}
   _bmw.feePlan=bmwPlanAuto(card);_bmw.feePlanAuto=true;_bmw.feePlanSig=sig;
 }
@@ -4623,10 +4648,13 @@ function bmwCardCalc(){
 }
 // 이 결제의 구분: 국내 / 해외 — 직접 고르지 않으면 외화 금액이 있으면 해외
 function bmwRegion(){if(!_bmw)return 'ovs';return _bmw.region||(bmwIsForeign()?'ovs':'dom');}
-function bmwSetRegion(v){_bmw.region=v;if(_bmw.feePlanAuto)_bmw.feePlanSig=null;bmwRender();}
+function bmwSetRegion(v){const was=bmwRegion();_bmw.region=v;_bmw.domSet=v==='dom';   // domSet = 이번에 국내결제를 직접 고름 → 적용할 때 이 결제에 있던 수수료를 지움
+  if(was!==v||v==='dom'){_bmw.feePlan=null;_bmw.feePlanSig=null;}bmwRender();}
+function bmwRegionName(r){return r==='dom'?'국내결제':'해외결제';}
+function bmwRegionBtns(){const r=bmwRegion();return `<div class="pc-type pc-scope">${['ovs','dom'].map(k=>`<button type="button" class="${r===k?'on '+k:''}" data-region="${k}" onclick="bmwSetRegion('${k}')">${bmwRegionName(k)}</button>`).join('')}</div>`;}
 function bmwRegionHtml(){const r=bmwRegion(),auto=!_bmw.region;
-  return `<div class="bmw-region"><span>결제 구분</span><div class="pc-type pc-scope">${PC_SCOPES.filter(x=>x[0]!=='all').map(([k,l])=>`<button type="button" class="${r===k?'on '+k:''}" onclick="bmwSetRegion('${k}')">${l}</button>`).join('')}</div>
-    <small>${auto?'외화 금액 '+(r==='ovs'?'있음':'없음')+' — 자동 선택':'직접 선택'} · 국내는 수수료 없음 · 카드 탭에서 '${r==='ovs'?'국내':'해외'}'로 정한 혜택은 빠져요</small></div>`;}
+  return `<div class="bmw-region"><span>결제 구분</span>${bmwRegionBtns()}
+    <small>${r==='dom'?'수수료 없음 · 국내결제 혜택만 적용':'카드 수수료 공식 적용 · 해외결제 혜택만 적용'}${auto?` · 외화 금액이 ${r==='ovs'?'있어':'없어'} 자동 선택`:''}</small></div>`;}
 // 묶음에 카드 혜택 저장 + 상품별 배분 (원화 결제액 비율)
 // 카드 혜택이 추가·수정·삭제되면 그 카드·달 전체를 날짜순으로 다시 계산 (먼저 결제한 것부터 한도 차감)
 let _pcTouched=new Set(),_pcInRecalc=false;
@@ -4779,8 +4807,8 @@ function bmwFinalHtml(r){
   const fs=bmwAllFees(r.card),fee=fs.all,gross=pay+fee,fin=gross-(Number(r.disc)||0);const w=n=>'￦ '+Number(n).toLocaleString('ko-KR');
   return `<div class="bmw-final">
     <div><span>결제금액</span><b class="mono">${w(pay)}</b></div>
-    ${pcFeeCfgOf(r.card).brandIn&&!fs.brand?`<div><span>+ 브랜드 수수료 <small style="color:var(--text3);">결제금액에 포함</small></span><b class="mono" style="color:var(--text3);">-</b></div>`:`<div><span>+ 브랜드 수수료</span><b class="mono">${w(fs.brand)}</b></div>`}
-    <div><span>+ 해외결제 수수료</span><b class="mono">${w(fee-fs.brand)}</b></div>
+    ${r.region==='dom'?'<div><span>+ 수수료 <small style="color:var(--text3);">국내결제</small></span><b class="mono" style="color:var(--text3);">없음</b></div>':`${pcFeeCfgOf(r.card).brandIn&&!fs.brand?`<div><span>+ 브랜드 수수료 <small style="color:var(--text3);">결제금액에 포함</small></span><b class="mono" style="color:var(--text3);">-</b></div>`:`<div><span>+ 브랜드 수수료</span><b class="mono">${w(fs.brand)}</b></div>`}
+    <div><span>+ 해외결제 수수료</span><b class="mono">${w(fee-fs.brand)}</b></div>`}
     <div class="sub"><span>= 한화 결제금액</span><b class="mono">${w(gross)}</b></div>
     <div><span>− 카드 할인</span><b class="mono" style="color:var(--yellow);">${w(r.disc||0)}</b></div>
     <div class="tot"><span>최종 결제금액</span><b class="mono">${w(fin)}</b></div>
@@ -4792,27 +4820,29 @@ function bmwCardStepHtml(){
   if(!payCards.length){
     return h+`<div style="padding:22px;text-align:center;border:1px dashed var(--border2);border-radius:10px;color:var(--text2);font-size:16px;line-height:1.7;">등록된 결제카드가 없어요.<br><span style="font-size:14px;color:var(--text3);">결제카드 탭에서 카드사와 카드를 먼저 추가하면 여기서 고를 수 있어요.</span></div>`;
   }
-  h+=bmwCardPickerHtml();
-  const r=bmwCardCalc();if(!r)return h;
   h+=bmwRegionHtml();
+  h+=bmwCardPickerHtml();
+  const r=bmwCardCalc();if(!r)return h;const dom=r.region==='dom';
   h+=bmwCardFeeBox(r.card);
   h+=bmwSkipHtml();
-  h+=bmwFeeHtml();
-  h+=bmwModesHtml(r.card);
+  if(!dom){h+=bmwFeeHtml();h+=bmwModesHtml(r.card);}   // 국내결제는 수수료가 없어 포함/제외도 없음
   h+=`<div style="font-size:14px;color:var(--text3);margin-bottom:6px;">결제금액 · 혜택 확인 <span style="color:var(--text3);">(${r.month} 기준 월 한도)</span></div>
     <div style="display:flex;justify-content:space-between;align-items:baseline;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:11px 16px;margin-bottom:8px;">
-      <span style="font-size:16px;color:var(--text2);">결제금액 ${Number(_bmw.totalKrw)>0?'(한화 총액)':'(각 결제칸 합계)'}${_bmw.keys.some(bmwSkipped)?' <span style="font-size:13px;color:var(--text3);">· 빠진 결제 제외</span>':''} <span style="font-size:13px;color:var(--text3);">· 수수료 별도</span></span><b class="mono" style="font-size:20px;">￦ ${base.toLocaleString('ko-KR')}</b></div>`;
+      <span style="font-size:16px;color:var(--text2);">결제금액 ${Number(_bmw.totalKrw)>0?'(한화 총액)':'(각 결제칸 합계)'}${_bmw.keys.some(bmwSkipped)?' <span style="font-size:13px;color:var(--text3);">· 빠진 결제 제외</span>':''} <span style="font-size:13px;color:var(--text3);">· ${dom?'국내결제':'수수료 별도'}</span></span><b class="mono" style="font-size:20px;">￦ ${base.toLocaleString('ko-KR')}</b></div>`;
   h+=`<div style="margin-bottom:8px;">${pcMonthToggleHtml(r.card,r.month,'bmwRender')}</div>`;
   if(!r.active)h+=`<div style="font-size:13px;color:var(--yellow);margin-bottom:8px;">${pcMonthLabel(r.month)} 혜택이 꺼져 있어 할인·적립이 0으로 계산됩니다. 위 스위치로 켤 수 있어요.</div>`;
   if(r.later)h+=`<div style="font-size:13px;color:var(--text3);margin-bottom:8px;">결제 순서대로 한도를 씁니다 — 이 결제보다 늦은 결제 ${r.later}건은 적용할 때 남은 한도에 맞춰 다시 계산돼요.</div>`;
   if(!r.rows.length)h+=`<div style="font-size:15px;color:var(--text3);padding:10px 0;">이 카드에 등록된 혜택이 없어요. 결제카드 탭에서 혜택을 추가할 수 있어요.</div>`;
-  h+=r.rows.map(x=>{const pt=x.b.type==='point';const col=pt?'var(--cyan)':'var(--yellow)';
+  const rows=r.rows.filter(x=>x.inScope),cut=r.rows.length-rows.length;
+  if(r.rows.length&&!rows.length)h+=`<div style="font-size:15px;color:var(--text3);padding:10px 0;">이 카드에 ${bmwRegionName(r.region)}에 붙는 혜택이 없어요. 카드 탭의 '${bmwRegionName(r.region)} 혜택'에서 추가할 수 있어요.</div>`;
+  h+=rows.map(x=>{const pt=x.b.type==='point';const col=pt?'var(--cyan)':'var(--yellow)';
     return `<label style="display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:9px 12px;margin-bottom:6px;border-radius:10px;border:1px solid ${x.on?(pt?'var(--cborder)':'var(--yborder)'):'var(--border)'};background:${x.on?(pt?'var(--cdim)':'var(--ydim)'):'transparent'};cursor:pointer;">
       <input type="checkbox" ${x.on?'checked':''} onchange="bmwToggleBen('${x.b.id}',this.checked)" style="width:18px;height:18px;accent-color:${pt?'#4ecfcf':'#ffd166'};grid-row:1/3;">
-      <span style="font-size:16px;font-weight:700;color:${x.on?col:'var(--text3)'};">${pt?'적립':'할인'} · ${pcEsc(x.b.title||'(이름 없음)')} <span style="font-weight:400;color:var(--text2);">${x.rate!=null?x.rate:(Number(x.b.rate)||0)}% <span style="font-size:12px;color:${x.mode==='incl'?'var(--red)':x.mode==='brand'?'#d69e2e':'var(--text3)'};">${x.mode==='incl'?'수수료 포함':x.mode==='brand'?'브랜드 수수료만 포함':'수수료 제외'}</span>${Array.isArray(x.b.tiers)&&x.b.tiers.length?' <span style="font-size:12px;">(구간)</span>':''}</span></span>
+      <span style="font-size:16px;font-weight:700;color:${x.on?col:'var(--text3)'};">${pt?'적립':'할인'} · ${pcEsc(x.b.title||'(이름 없음)')} <span style="font-weight:400;color:var(--text2);">${x.rate!=null?x.rate:(Number(x.b.rate)||0)}% ${dom?'':`<span style="font-size:12px;color:${x.mode==='incl'?'var(--red)':x.mode==='brand'?'#d69e2e':'var(--text3)'};">${x.mode==='incl'?'수수료 포함':x.mode==='brand'?'브랜드 수수료만 포함':'수수료 제외'}</span>`}${Array.isArray(x.b.tiers)&&x.b.tiers.length?' <span style="font-size:12px;">(구간)</span>':''}</span></span>
       <b class="mono" style="font-size:17px;color:${x.on?col:'var(--text3)'};">${pt?'':'▼ ￦ '}${x.applied.toLocaleString('ko-KR')}${pt?' P':''}</b>
-      <span style="font-size:12px;color:var(--text3);grid-column:2/4;">계산 ${x.calc.toLocaleString('ko-KR')} · ${x.cap?'월 한도 ￦ '+x.cap.toLocaleString('ko-KR'):'상시 (한도 없음)'}${x.cap?` · 이번 달 사용 ${x.used.toLocaleString('ko-KR')} · 남음 ${x.left.toLocaleString('ko-KR')}`:''}${x.b.cond?' · '+pcEsc(x.b.cond):''}${x.on&&x.cap&&x.calc>x.left?' · <span style="color:var(--red);">한도 초과분 제외</span>':''}${x.inScope===false?` · <span style="color:var(--red);">${x.b.scope==='dom'?'국내':'해외'} 결제 전용 — 이 결제엔 적용 안 됨</span>`:''}</span>
+      <span style="font-size:12px;color:var(--text3);grid-column:2/4;">계산 ${x.calc.toLocaleString('ko-KR')} · ${x.cap?'월 한도 ￦ '+x.cap.toLocaleString('ko-KR'):'상시 (한도 없음)'}${x.cap?` · 이번 달 사용 ${x.used.toLocaleString('ko-KR')} · 남음 ${x.left.toLocaleString('ko-KR')}`:''}${x.b.cond?' · '+pcEsc(x.b.cond):''}${x.on&&x.cap&&x.calc>x.left?' · <span style="color:var(--red);">한도 초과분 제외</span>':''}</span>
     </label>`;}).join('');
+  if(cut)h+=`<div style="font-size:12px;color:var(--text3);">${bmwRegionName(dom?'ovs':'dom')} 전용 혜택 ${cut}개는 이 결제에 붙지 않아 뺐어요.</div>`;
   h+=`<div style="display:flex;gap:10px;margin-top:10px;">
     <div style="flex:1;padding:11px 14px;border-radius:10px;background:var(--ydim);border:1px solid var(--yborder);display:flex;justify-content:space-between;align-items:baseline;"><span style="font-size:15px;color:var(--yellow);font-weight:700;">할인 합계</span><b class="mono" style="font-size:19px;color:var(--yellow);">▼ ￦ ${r.disc.toLocaleString('ko-KR')}</b></div>
     <div style="flex:1;padding:11px 14px;border-radius:10px;background:var(--cdim);border:1px solid var(--cborder);display:flex;justify-content:space-between;align-items:baseline;"><span style="font-size:15px;color:var(--cyan);font-weight:700;">적립 합계</span><b class="mono" style="font-size:19px;color:var(--cyan);">${r.point.toLocaleString('ko-KR')} P</b></div></div>
@@ -4924,6 +4954,9 @@ function pcCapText(sum,rates,unit){
   if(s&&r)return s+' + '+r;
   return s||(r?r.replace('(상시)',' 상시'):(unit==='P'?'0 P':'￦ 0'));
 }
+// 혜택 표 구역: 해외결제 / 국내결제 / 둘 다 (둘 다는 있을 때만)
+function pcScopeGroups(card){const bs=card.benefits||[],of=k=>bs.filter(b=>(b.scope||'all')===k);
+  return [['ovs','해외결제 혜택','해외결제에만 붙어요',of('ovs')],['dom','국내결제 혜택','국내결제에만 붙어요 · 수수료 없음',of('dom')],['all','국내·해외 모두','두 결제에 다 붙어요',of('all')]].filter(g=>g[0]!=='all'||g[3].length);}
 // 카드 혜택 섹션 — 혜택마다 하나씩 (한도 있는 것 먼저, 상시 혜택은 따로)
 function pcBenSectionsHtml(card,m){
   const bens=(card.benefits||[]).filter(b=>b.type==='point'||b.type==='discount'||!b.type);
@@ -4937,11 +4970,11 @@ function pcBenSectionsHtml(card,m){
   const tot=(pt,u,cap,ul)=>`<div class="pc-tot ${pt?'p':'d'}"><span>${ml} ${pt?'적립':'할인'} 합계 <small>사용 / 한도</small></span><b>${fmt(u,pt)} <small>/ ${cap?fmt(cap,pt):''}${cap&&ul?' + ':''}${ul?'상시혜택':''}${!cap&&!ul?fmt(0,pt):''}</small></b></div>`;
   let h=`<div class="pc-tots">${hasD?tot(false,uD,k.d,k.dU.length):''}${hasP?tot(true,uP,k.p,k.pU.length):''}</div><div class="pc-caps">`;
   h+=ord.map(b=>{const pt=isP(b),c=Number(b.cap)||0,u=pcUsed(card.id,b.id,m,null);const col=pt?'var(--cyan)':'var(--yellow)';
-    const nm=pcEsc(b.title||(pt?'적립':'할인'));const rt=(b.rate||(b.tiers&&b.tiers.length))?`<span class="r">${pcRateLabel(b)}</span>`:'';
+    const nm=pcEsc(b.title||(pt?'적립':'할인')),sc=b.scope==='dom'?'<em class="dom">국내</em>':b.scope==='ovs'?'<em class="ovs">해외</em>':'';const rt=(b.rate||(b.tiers&&b.tiers.length))?`<span class="r">${pcRateLabel(b)}</span>`:'';
     if(c){const pc=Math.min(100,u/c*100);
-      return `<div class="pc-cap ${pt?'p':'d'}"><div class="t"><span style="color:${col};"><em>${pt?'적립':'할인'}</em> ${nm} ${rt}</span><b style="color:${col};">${fmt(u,pt)} <small>/ ${fmt(c,pt)}</small></b></div><div class="pc-bar"><i style="background:${col};width:${pc}%;"></i></div>
+      return `<div class="pc-cap ${pt?'p':'d'}"><div class="t"><span style="color:${col};"><em>${pt?'적립':'할인'}</em>${sc} ${nm} ${rt}</span><b style="color:${col};">${fmt(u,pt)} <small>/ ${fmt(c,pt)}</small></b></div><div class="pc-bar"><i style="background:${col};width:${pc}%;"></i></div>
         <div class="u"><span>${ml} 남은 한도 <b>${fmt(Math.max(0,c-u),pt)}</b></span>${b.cond?`<span class="note">${pcEsc(b.cond)}</span>`:''}</div></div>`;}
-    return `<div class="pc-cap ${pt?'p':'d'} un"><div class="t"><span style="color:${col};"><em>${pt?'적립':'할인'}</em> ${nm} ${rt}</span><b style="color:${col};">${fmt(u,pt)} <small>/ 상시</small></b></div><div class="pc-bar un"><i style="background:${col};"></i></div>
+    return `<div class="pc-cap ${pt?'p':'d'} un"><div class="t"><span style="color:${col};"><em>${pt?'적립':'할인'}</em>${sc} ${nm} ${rt}</span><b style="color:${col};">${fmt(u,pt)} <small>/ 상시</small></b></div><div class="pc-bar un"><i style="background:${col};"></i></div>
       <div class="u"><span>상시혜택 · 한도 없이 적용</span>${b.cond?`<span class="note">${pcEsc(b.cond)}</span>`:''}</div></div>`;}).join('');
   return h+'</div>';
 }
@@ -5008,20 +5041,19 @@ function renderPayCards(){
       <span class="sp">${pcMonthLabel(_m)} 사용금액 <b>${pcWon(pcSpend(card.id,_m))}</b></span>
     </div>
     ${pcBenSectionsHtml(card,_m)}
-    ${(card.benefits||[]).some(b=>!b.feeMode)?`<div class="pc-feewarn">수수료 <b>포함/제외</b>를 정하지 않은 혜택이 ${(card.benefits||[]).filter(b=>!b.feeMode).length}개 있어요 — 아래 표의 '수수료' 칸에서 꼭 골라주세요 (정하기 전엔 '제외'로 계산)</div>`:''}
-    <div style="font-size:13px;font-weight:700;color:var(--text2);margin-bottom:2px;">혜택 <span style="font-weight:400;color:var(--text3);font-size:12px;">— 할인·적립마다 비율과 월 한도를 따로 정합니다</span></div>
+    ${(card.benefits||[]).some(b=>!b.feeMode&&b.scope!=='dom')?`<div class="pc-feewarn">수수료 <b>포함/제외</b>를 정하지 않은 혜택이 ${(card.benefits||[]).filter(b=>!b.feeMode&&b.scope!=='dom').length}개 있어요 — 아래 표의 '수수료' 칸에서 꼭 골라주세요 (정하기 전엔 '제외'로 계산)</div>`:''}
+    <div style="font-size:13px;font-weight:700;color:var(--text2);margin-bottom:2px;">혜택 <span style="font-weight:400;color:var(--text3);font-size:12px;">— 해외결제와 국내결제를 나눠 정합니다. '적용'을 바꾸면 그 구역으로 옮겨가요</span></div>
     <table class="pc-btable"><thead><tr><th style="width:118px;">구분</th><th>혜택 내용</th><th style="width:150px;">비율 % <span style="font-weight:400;">(구간)</span></th><th style="width:130px;">월 한도 ￦ <span style="font-weight:400;">(빈칸=상시)</span></th><th style="width:118px;">수수료</th><th style="width:112px;">적용</th><th style="width:16%;">조건</th><th style="width:30px;"></th></tr></thead><tbody>
-    ${(card.benefits||[]).map(b=>`<tr>
+    ${pcScopeGroups(card).map(([sk,sl,sd,bs])=>`<tr class="pc-scope-row ${sk}"><td colspan="8"><b>${sl}</b> <span>${sd}</span><button type="button" onclick="pcAddB('${sk}')">＋ 추가</button></td></tr>${bs.length?'':'<tr class="pc-scope-none"><td colspan="8">아직 혜택이 없어요</td></tr>'}`+bs.map(b=>`<tr>
       <td><div class="pc-type"><button type="button" class="d ${b.type!=='point'?'on':''}" onclick="pcSetB('${b.id}','type','discount')">할인</button><button type="button" class="p ${b.type==='point'?'on':''}" onclick="pcSetB('${b.id}','type','point')">적립</button></div></td>
       <td class="ti"><input value="${pcEsc(b.title)}" placeholder="예: 해외 결제, 온라인 쇼핑" onchange="pcSetB('${b.id}','title',this.value)"></td>
       <td class="ra"><div style="display:flex;gap:4px;align-items:center;">${b.tiers&&b.tiers.length?`<button type="button" class="pc-tierbtn on" onclick="pcTierToggle('${b.id}')" title="금액 구간별 비율 고치기">${pcRateLabel(b)}</button>`:`<input class="num" inputmode="decimal" value="${b.rate||''}" placeholder="5" onchange="pcSetB('${b.id}','rate',Number(this.value)||0)"><button type="button" class="pc-tierbtn" onclick="pcTierToggle('${b.id}')" title="결제금액 구간마다 비율을 다르게">구간</button>`}</div></td>
       <td class="ca"><input class="num" inputmode="numeric" value="${b.cap?Number(b.cap).toLocaleString('ko-KR'):''}" placeholder="비우면 상시" onchange="pcSetB('${b.id}','cap',Number(this.value.replace(/\\D/g,''))||0)"></td>
-      <td><div class="pc-type pc-feem ${b.feeMode?'':'need'}" title="이 혜택이 수수료(브랜드·해외결제 수수료)까지 포함한 금액에 붙는지"><button type="button" class="${b.feeMode==='excl'?'on fx':''}" onclick="pcSetB('${b.id}','feeMode','excl')" title="원금만">제외</button><button type="button" class="${b.feeMode==='brand'?'on fb':''}" onclick="pcSetB('${b.id}','feeMode','brand')" title="원금 + 브랜드 수수료 (카드사 해외서비스수수료는 빼고) — 예: KB NEED Global">브랜드만</button><button type="button" class="${b.feeMode==='incl'?'on fi':''}" onclick="pcSetB('${b.id}','feeMode','incl')" title="원금 + 전체 수수료">포함</button></div></td>
+      <td>${b.scope==='dom'?'<span class="pc-domfree">수수료 없음</span>':`<div class="pc-type pc-feem ${b.feeMode?'':'need'}" title="이 혜택이 수수료(브랜드·해외결제 수수료)까지 포함한 금액에 붙는지"><button type="button" class="${b.feeMode==='excl'?'on fx':''}" onclick="pcSetB('${b.id}','feeMode','excl')" title="원금만">제외</button><button type="button" class="${b.feeMode==='brand'?'on fb':''}" onclick="pcSetB('${b.id}','feeMode','brand')" title="원금 + 브랜드 수수료 (카드사 해외서비스수수료는 빼고) — 예: KB NEED Global">브랜드만</button><button type="button" class="${b.feeMode==='incl'?'on fi':''}" onclick="pcSetB('${b.id}','feeMode','incl')" title="원금 + 전체 수수료">포함</button></div>`}</td>
       <td><div class="pc-type pc-scope" title="이 혜택이 붙는 결제 — 국내 결제는 수수료가 없음">${PC_SCOPES.map(([k,l])=>`<button type="button" class="${(b.scope||'all')===k?'on '+k:''}" onclick="pcSetB('${b.id}','scope','${k}')">${l}</button>`).join('')}</div></td>
       <td class="co"><input value="${pcEsc(b.cond)}" placeholder="예: 건당 1만원 이상" onchange="pcSetB('${b.id}','cond',this.value)"></td>
-      <td><button type="button" class="del-btn" onclick="pcDelB('${b.id}')">✕</button></td></tr>${_pcTierOpen===b.id?`<tr class="pc-tier-row"><td colspan="8">${pcTierEditorHtml(b)}</td></tr>`:''}`).join('')}
+      <td><button type="button" class="del-btn" onclick="pcDelB('${b.id}')">✕</button></td></tr>${_pcTierOpen===b.id?`<tr class="pc-tier-row"><td colspan="8">${pcTierEditorHtml(b)}</td></tr>`:''}`).join('')).join('')}
     </tbody></table>
-    <button type="button" class="pc-addb" onclick="pcAddB()">＋ 혜택 추가</button>
   </div>`;
   main.innerHTML=h;
 }
@@ -5110,18 +5142,23 @@ function pcFeeCfgText(card){const c=pcFeeCfgOf(card);if(!c.brand&&c.cardFee==nul
   const bl=(PC_BRANDS.find(x=>x[0]===c.brand)||[,'브랜드 미설정'])[1];return bl+' · 해외결제 '+(c.cardFee!=null?cfPctTxt(c.cardFee)+'%'+(c.free?' (면제)':(feeDivOf(c.mul)!==1?' (기준 ÷'+feeDivOf(c.mul)+')':'')):'미설정')+(c.checkAmt?' · 체크카드 '+(c.checkCur==='pay'?c.checkAmt+'(외화)':'￦'+c.checkAmt.toLocaleString('ko-KR')):'')+' · '+feeRoundLabel(c.round);}
 function pcSetFee(k,v){const {card}=pcCur();if(!card)return;card.feeCfg=Object.assign({},card.feeCfg||{},{[k]:v});if(k==='feeFree'){delete card.feeCfg.cardFee;delete card.feeCfg.round;pcTouchCard(card.id);}autoSave();renderPayCards();}
 function pcFeeCfgHtml(card){const c=pcFeeCfgOf(card);
-  return `<div class="pc-feecfg"><div class="h"><b>해외결제 수수료 공식</b><span>${(!c.brand||c.cardFee==null)?'<em style="color:var(--yellow);">미설정</em>':pcEsc(pcFeeCfgText(card))}</span></div>
-    <div class="row"><label>국제 브랜드</label><div class="fx-btn-group">${PC_BRANDS.map(([k,l])=>`<button class="fx-btn ${c.brand===k?'active':''}" onclick="pcSetFee('brand','${k}')">${l}</button>`).join('')}</div></div>
-    <div class="row"><label>해외결제 수수료</label><div class="fx-btn-group">
+  return `<div class="pc-feecfg"><div class="h"><b>결제 수수료</b><span>${(!c.brand||c.cardFee==null)?'<em style="color:var(--yellow);">미설정</em>':pcEsc(pcFeeCfgText(card))}</span></div>
+    <div class="row dom"><label>국내결제</label><span class="pc-domfree">수수료 없음</span></div>
+    <div class="row"><label>해외 · 국제 브랜드</label><div class="fx-btn-group">${PC_BRANDS.map(([k,l])=>`<button class="fx-btn ${c.brand===k?'active':''}" onclick="pcSetFee('brand','${k}')">${l}</button>`).join('')}</div></div>
+    <div class="row"><label>해외 · 카드사 수수료</label><div class="fx-btn-group">
       <button type="button" class="fx-btn ${c.free?'active':''}" onclick="pcSetFee('feeFree',true)" title="트래블카드·해외결제 우대 카드">0% <span style="font-weight:400;opacity:.8;">면제</span></button>
       ${c.issRate!=null?`<button type="button" class="fx-btn ${!c.free?'active':''}" onclick="pcSetFee('feeFree',false)">${pcEsc(c.iss?c.iss.name:'카드사')} ${cfPctTxt(c.issRate)}%</button>`
         :`<button type="button" class="fx-btn" style="border-style:dashed;" onclick="pcEditIssuer('${c.iss?c.iss.id:''}')">${pcEsc(c.iss?c.iss.name:'카드사')} 수수료율 입력</button>`}
       <span style="font-size:11px;color:var(--text3);margin-left:4px;">끝처리 ${feeRoundLabel(c.round)}${c.brandRound&&c.brandRound!==c.round?' (브랜드 '+feeRoundLabel(c.brandRound)+')':''}${feeDivOf(c.mul)!==1?' · 기준 금액 ÷'+feeDivOf(c.mul):''}${c.ok?' · 청구서로 확인된 값':''} — 카드사 수정에서 바꿔요</span></div></div>
-    <div class="row"><label>체크카드 결제수수료</label><div style="display:flex;gap:6px;align-items:center;"><input class="form-input mono" style="width:110px;padding:5px 8px;text-align:right;" type="number" step="0.01" value="${c.checkAmt||''}" placeholder="0" onchange="pcSetFee('checkAmt',Number(this.value)||0)">
+    <div class="row"><label>해외 · 체크카드 수수료</label><div style="display:flex;gap:6px;align-items:center;"><input class="form-input mono" style="width:110px;padding:5px 8px;text-align:right;" type="number" step="0.01" value="${c.checkAmt||''}" placeholder="0" onchange="pcSetFee('checkAmt',Number(this.value)||0)">
       <select class="form-select" style="width:110px;padding:5px;" onchange="pcSetFee('checkCur',this.value)"><option value="krw" ${c.checkCur!=='pay'?'selected':''}>￦ 원</option><option value="pay" ${c.checkCur==='pay'?'selected':''}>결제 외화</option></select></div></div>
   </div>`;}
 // 마법사: 고른 카드의 수수료 공식으로 이 결제의 수수료 계산 (할인·적립 확인 전에 표시)
+// 국내결제: 이 결제칸에 이미 들어 있는 수수료 합
+function bmwDomOldFee(){return _bmw.solo?(_amFees||[]).filter(x=>x.field===_bmw.solo.f&&!x.auto).reduce((a,x)=>a+(Number(x.amount)||0),0):bmwPayKeys().reduce((a,k)=>a+bmwExistingFee(k),0);}
 function bmwCardFeeBox(card){
+  if(bmwRegion()==='dom'){if(!_bmw.solo)bmwPlanInit(card);const old=bmwDomOldFee();
+    return `<div class="bmw-feebox dom"><div class="t"><b>국내결제</b> <span>수수료 없음</span></div>${old?`<div class="r"><span>${_bmw.domSet?`수수료 칸에 있던 ￦ ${old.toLocaleString('ko-KR')}은 적용하면 지워져요`:`수수료 칸에 ￦ ${old.toLocaleString('ko-KR')}이 들어 있어요`}</span>${_bmw.domSet?'':'<button type="button" class="pc-mini-btn" onclick="bmwSetRegion(\'dom\')">수수료 지우기</button>'}</div>`:''}</div>`;}
   const c=pcFeeCfgOf(card);const has=!!(c.brand&&c.cardFee!=null);
   if(_bmw.solo){
     if(!has)return `<div class="bmw-feebox warn">이 카드의 <b>해외결제 수수료 공식</b>이 아직 없어요 (${!c.brand?'국제 브랜드':''}${!c.brand&&c.cardFee==null?' · ':''}${c.cardFee==null?'카드사 수수료율':''}). 카드 탭에서 정해두면 여기서 바로 확인돼요.</div>`;
@@ -5154,7 +5191,7 @@ function pcSet(f,v){const {card}=pcCur();if(!card)return;card[f]=v;autoSave();re
 function pcSetB(bid,f,v){const {card}=pcCur();if(!card)return;const b=(card.benefits||[]).find(x=>x.id===bid);if(!b)return;b[f]=v;if(f==='rate'||f==='cap'||f==='type'||f==='feeMode'||f==='scope')pcTouchCard(card.id);autoSave();renderPayCards();}
 function pcBeforeOrderDelete(id){const o=orders.find(x=>x.id===id);Object.keys((o&&o.cardBen)||{}).forEach(c=>pcTouch(bundleCoupons[c]));}
 function pcTouchCard(cid){Object.values(bundleCoupons||{}).forEach(bc=>{if(pcBcLive(bc)&&bc.card&&bc.card.card===cid)_pcTouched.add(cid+'|'+bc.card.month);});if(pcSettle()){renderOrder();if(typeof renderBundle==='function')renderBundle();}}
-function pcAddB(){const {card}=pcCur();if(!card)return;if(!card.benefits)card.benefits=[];card.benefits.push({id:pcId(),type:'discount',title:'',rate:0,cap:0,cond:''});autoSave();renderPayCards();}
+function pcAddB(scope){const {card}=pcCur();if(!card)return;if(!card.benefits)card.benefits=[];card.benefits.push({id:pcId(),type:'discount',title:'',rate:0,cap:0,cond:'',...(scope&&scope!=='all'?{scope}:{})});autoSave();renderPayCards();}
 function pcDelB(bid){const {card}=pcCur();if(!card)return;card.benefits=(card.benefits||[]).filter(x=>x.id!==bid);pcTouchCard(card.id);autoSave();renderPayCards();}
 function pcEditIssuer(id){
   const iss=id?pcIssuer(id):null;
@@ -5234,7 +5271,8 @@ function pcDelCard(issId,cardId){
 }
 // ── 패치노트 (최신순, 짧게) ──
 const PATCH_NOTES=[
-  ['26.12.31',['즐겨찾기(별) 추가: 구매목록·카드보기·위시·방출·잔금·결산·통계·수정 창 · 상단 ★ 버튼으로 즐겨찾기만 보기','한화가 빈 (임시) 금액 상품도 운송장이 있으면 배송중으로 전환 · 수정 창 운송장 칸도 입력 가능','새 상품 추가 때 스케일·결제칸 외화·묶음 글자가 저장되지 않던 문제 수정','구매처 탭 → 이름등록 탭 (캐릭터명 / 상호명 / 구매처)','통계: 데이터 현황을 설정에서 옮기고 구매 히스토리를 작은 썸네일 5개로 축소 (배송완료일 → 없으면 최종 결제일 순)','카드보기: (임시)는 금액 아래 줄에 표시','방출 탭: 판매가 총액의 수수료·배송 / 실수령은 마우스를 올리면 표시','카드보기: 썸네일을 누르면 상세 설정(수정 창) 열기','위시 썸네일 보기: 3·4·5열에 맞춰 글씨 크기와 줄 수 조절']],
+  ['27.01.01',['카드보기: 상세 버튼 제거 (썸네일을 누르면 수정 창이 열림)','카드: 결제 카드를 고를 때 국내결제 선택 추가 — 수수료 없이 계산하고 국내결제 혜택만 적용','카드 탭: 혜택을 해외결제 / 국내결제 구역으로 나눠 표시','모바일 카드 탭: 혜택 표가 화면 밖으로 잘리던 문제 수정']],
+  ['26.12.31',['패치노트·즐겨찾기 ON/OFF 버튼을 맨 위 구글 로그인 왼쪽으로 이동','즐겨찾기(별) 추가: 구매목록·카드보기·위시·방출·잔금·결산·통계·수정 창 · 상단 ★ 버튼으로 즐겨찾기만 보기','한화가 빈 (임시) 금액 상품도 운송장이 있으면 배송중으로 전환 · 수정 창 운송장 칸도 입력 가능','새 상품 추가 때 스케일·결제칸 외화·묶음 글자가 저장되지 않던 문제 수정','구매처 탭 → 이름등록 탭 (캐릭터명 / 상호명 / 구매처)','통계: 데이터 현황을 설정에서 옮기고 구매 히스토리를 작은 썸네일 5개로 축소 (배송완료일 → 없으면 최종 결제일 순)','카드보기: (임시)는 금액 아래 줄에 표시','방출 탭: 판매가 총액의 수수료·배송 / 실수령은 마우스를 올리면 표시','카드보기: 썸네일을 누르면 상세 설정(수정 창) 열기','위시 썸네일 보기: 3·4·5열에 맞춰 글씨 크기와 줄 수 조절']],
   ['26.12.29',['위시·방출 탭 맨 위 요약 칸 글씨 확대','카드 전월 실적 조건을 채우면 다음 달 혜택이 자동으로 켜짐 (사용액은 수수료 포함 · 직접 켜거나 끈 달은 그대로) · 카드 탭과 카드 마법사에 전월 실적 달성/부족 금액 표시','로딩 화면: 캐릭터를 체크박스로 여러 개 골라 무작위 등장 · LOADING... 글자 추가 · 그림 크기 축소 · 여는 데 오래 걸리는 탭과 구글 드라이브 불러오기 때만 표시','구글 로그인(1시간)이 만료되면 화면 가운데에 로그인 연장 버튼 표시 (기존 빨간 미저장 알림 대체)','결제일과 외화만 있고 한화가 빈 결제는 환율로 어림한 원화를 (임시)로 표시 — 수정 창·구매목록·카드보기·금액 상세·보류 알림 (저장되지 않고 통계·카드 실적에는 안 들어감)']],
   ['26.12.27',['설정에 로딩 이미지 추가: gif·영상을 등록하면 앱을 여는 동안 전체 화면으로, 드라이브 동기화·사진 업로드 중에는 작게 표시 (ON/OFF, 최소 표시 시간, 미리보기, 삭제 · 기기마다 따로 등록)','로딩 이미지에서 캐릭터 40종을 이름으로 골라 쓸 수 있음 (소속별 목록, 내 파일과 바꿔 쓰기 가능)','로딩 화면이 뒤를 가리지 않고 투명하게 표시 (설정에서 배경 투명도 0~100% 조절) · 드라이브 동기화 중에는 로딩 이미지를 띄우지 않음 (상단 구름 표시와 중복)']],
   ['26.12.21',['카드 탭: 사용금액을 수수료 포함 금액으로 (카드 할인 적용 전)','카드 탭: 맨 위에 해당 월 카드 사용금액 합계 추가 (◀ ▶ 로 달 이동)','카드 탭: 카드별·카드사별 사용금액 글씨를 키우고 다크/화이트 테마에 맞는 색으로']],
@@ -5523,12 +5561,12 @@ function pcCodeBase(code,live){
 }
 // 이 묶음(또는 단일 결제)에서 '수수료 포함' 혜택에 더할 수수료 합
 function pcCodeFeeBrand(code,live,card){
-  const bc=bundleCoupons[code];if(!bc||!bc.card)return 0;const fi=new Set(bc.card.feeInc||[]);if(!fi.size)return 0;
+  const bc=bundleCoupons[code];if(!bc||!bc.card||bc.card.region==='dom')return 0;const fi=new Set(bc.card.feeInc||[]);if(!fi.size)return 0;
   const mem=new Set();if(bc.solo){const o=orders.find(x=>x.id===bc.solo.id);if(o)mem.add(o);}else orders.forEach(o=>{if(Object.values(o.costGroups||{}).map(String).includes(code))mem.add(o);});
   let t=0;mem.forEach(o=>pcOrderFees(o,live).forEach(f=>{if(fi.has(f.id))t+=feeBrandOf(card,f);}));return t;
 }
 function pcCodeFee(code,live){
-  const bc=bundleCoupons[code];if(!bc||!bc.card)return 0;const fi=new Set(bc.card.feeInc||[]);if(!fi.size)return 0;
+  const bc=bundleCoupons[code];if(!bc||!bc.card||bc.card.region==='dom')return 0;const fi=new Set(bc.card.feeInc||[]);if(!fi.size)return 0;
   const mem=new Set();if(bc.solo){const o=orders.find(x=>x.id===bc.solo.id);if(o)mem.add(o);}else orders.forEach(o=>{if(Object.values(o.costGroups||{}).map(String).includes(code))mem.add(o);});
   let t=0;mem.forEach(o=>pcOrderFees(o,live).forEach(f=>{if(fi.has(f.id))t+=Number(f.amount)||0;}));return t;
 }
@@ -7006,6 +7044,10 @@ function bmwSoloPersist(){
   const el=amAmtEl(f);const v=Math.round(Number(el&&el.value)||0);if(v>0){if(!o.costs)o.costs={};o.costs[f]=v;}
   const lp=bmwSoloLp();if(lp&&Number(lp.value)>0){const lpc=lp.parentElement.querySelector('select');if(!o.localPrices)o.localPrices={};o.localPrices[f]={amount:Number(lp.value),currency:(lpc&&lpc.value)||((o.localPrices[f]||{}).currency)||'¥(위안)'};}
   const fid=PC_FIELD_ID[f]||f;const di=document.getElementById('cf-'+fid+'-date');if(di&&di.value.trim()){if(!o.costDates)o.costDates={};o.costDates[f]=autoDate(di.value.trim())||di.value.trim();}
+  if(_bmw.domSet&&bmwRegion()==='dom'){   // 국내결제로 바꾼 결제 → 이 칸의 수수료 제거
+    const hit=x=>x&&x.field===f&&!x.auto;
+    if((_amFees||[]).some(hit)){_amFees=_amFees.filter(x=>!hit(x));renderAmFees();}
+    if(Array.isArray(o.fees))o.fees=o.fees.filter(x=>!hit(x));return;}
   const it=(_amFees||[]).find(x=>x.field===f&&!x.auto);
   if(it){if(!Array.isArray(o.fees))o.fees=[];o.fees=o.fees.filter(x=>x&&x.id!==it.id&&!(x.field===f&&!x.auto));if(Number(it.amount)>0)o.fees.push({...it});}
 }
@@ -7030,8 +7072,9 @@ function bmwFxCardHtml(){
   if(!payCards.some(i=>(i.cards||[]).length))return '';
   const opts=payCards.flatMap(i=>(i.cards||[]).map(c=>`<option value="${i.id}|${c.id}" ${_bmw.pcCard===c.id?'selected':''}>${pcEsc(i.name)} · ${pcEsc(c.name)}${c.last4?' ('+pcEsc(c.last4)+')':''}</option>`)).join('');
   const card=_bmw.pcCard?pcCard(pcIssuer(_bmw.pcIss),_bmw.pcCard):null;const c=card?pcFeeCfgOf(card):null;
-  return `<div class="bmw-fxcard"><span>결제 카드</span><select onchange="const v=this.value.split('|');bmwFxPickCard(v[0]||null,v[1]||null)"><option value="" ${!_bmw.pcCard?'selected':''}>고르지 않음 (직접 선택)</option>${opts}</select>
-    ${c?`<small>${c.brand?pcEsc((PC_BRANDS.find(x=>x[0]===c.brand)||[,''])[1]):'<em>브랜드 미설정</em>'} · 해외결제 ${c.cardFee!=null?cfPctTxt(c.cardFee)+'%':'<em>미입력</em>'} · ${feeRoundLabel(c.round)}${feeDivOf(c.mul)!==1?' · 기준 ÷'+feeDivOf(c.mul):''} 자동 선택</small>`:'<small>카드를 고르면 수수료 설정이 자동으로 맞춰져요</small>'}</div>`;
+  const dom=_bmw.region==='dom';
+  return `<div class="bmw-fxcard">${bmwRegionBtns()}<span>결제 카드</span><select onchange="const v=this.value.split('|');bmwFxPickCard(v[0]||null,v[1]||null)"><option value="" ${!_bmw.pcCard?'selected':''}>고르지 않음 (직접 선택)</option>${opts}</select>
+    ${dom?'<small>국내결제 — 수수료 없이 계산하고, 국내결제 혜택만 붙어요</small>':c?`<small>${c.brand?pcEsc((PC_BRANDS.find(x=>x[0]===c.brand)||[,''])[1]):'<em>브랜드 미설정</em>'} · 해외결제 ${c.cardFee!=null?cfPctTxt(c.cardFee)+'%':'<em>미입력</em>'} · ${feeRoundLabel(c.round)}${feeDivOf(c.mul)!==1?' · 기준 ÷'+feeDivOf(c.mul):''} 자동 선택</small>`:'<small>카드를 고르면 수수료 설정이 자동으로 맞춰져요</small>'}</div>`;
 }
 function bmwFxApplyCard(){
   const card=_bmw&&_bmw.pcCard?pcCard(pcIssuer(_bmw.pcIss),_bmw.pcCard):null;if(!card)return;
@@ -7801,7 +7844,7 @@ function renderCards(){
       onmouseleave="this.style.transform='';this.style.boxShadow=''"
       onclick="switchTab('order',document.querySelector('.tab'));scrollToOrder(${o.id})">
       <!-- 사진 (세로 긴 직사각형) -->
-      <div class="${isShipping(o)?'ship-glow':isDlvDone(o)?'dlv-dot'+(_cardShow?' dlv-up':''):''}" onclick="event.stopPropagation();openAddModal(${o.id})" title="클릭하면 상세 설정" style="width:100%;aspect-ratio:3/4;background:var(--surface2);position:relative;overflow:hidden;">${favBtn('order',o.id,_cardShow?'lg dn':'lg')}
+      <div class="${isShipping(o)?'ship-glow':isDlvDone(o)?'dlv-dot':''}" onclick="event.stopPropagation();openAddModal(${o.id})" title="클릭하면 상세 설정" style="width:100%;aspect-ratio:3/4;background:var(--surface2);position:relative;overflow:hidden;">${favBtn('order',o.id,_cardShow?'lg dn':'lg')}
         ${o.imageUrl
           ?`<img referrerpolicy="no-referrer" src="${o.imageUrl}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none'">`
           :imgPending(o)
@@ -7814,10 +7857,6 @@ function renderCards(){
         <div style="position:absolute;top:6px;right:6px;font-size:16px;font-weight:700;background:rgba(0,0,0,.72);padding:3px 8px;border-radius:10px;color:${
           {'배송완료':'#4ecb71','배송중':'#4ecfcf','잔금결제':'var(--accent)','전액결제':'var(--accent)','정식예약':'#ffd166','선행예약':'#f4a261','중고구매':'#888','미결제':'#888','미예약':'#888','방출완료':'#e63946'}[calcStatus(o)]||'#aaa'
         };">${calcStatus(o)}</div>
-        <!-- 우하단: 상세 버튼 -->
-        <div style="position:absolute;bottom:0;left:0;right:0;padding:10px 12px;background:linear-gradient(to top,rgba(0,0,0,.85) 0%,rgba(0,0,0,0) 100%);display:flex;justify-content:flex-end;align-items:flex-end;pointer-events:none;">
-          <span onclick="event.stopPropagation();openPriceModal(${o.id})" style="font-size:15px;font-weight:700;background:var(--accent);border-radius:12px;color:#fff;padding:5px 16px;cursor:pointer;pointer-events:auto;letter-spacing:0.03em;">상세</span>
-        </div>
         <!-- 좌하단: 스케일 -->
         ${o.scale?`<div style="position:absolute;bottom:6px;left:6px;font-size:16px;font-weight:700;color:#fff;background:rgba(0,0,0,.72);padding:3px 8px;border-radius:10px;">${o.scale}</div>`:''}
         <!-- 방출 오버레이 -->
